@@ -11,24 +11,29 @@ Only the steps a scenario wraps in `snow.step(heading)` are shown; the rest is s
 the request ticket that a page's resolve then resolves.
 """
 
+import ast
+import inspect
 import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
+from django.db import transaction
 
 from coldfront.core.test_helpers import factories as f
 from coldfront.core.utils import mail
 
 from ticketing import client as servicenow
-from ticketing import tasks
+from ticketing import linking, tasks
 from ticketing.client import INCIDENT_TABLE, TABLE_API_PATH, ServiceNowClient
+from ticketing.models import FiledTicket
 from ticketing.tests.test_allocation_updates import add_group, add_member, add_project_key, add_windows_path
 from ticketing.tickets import REFERENCE_FIELDS, STATE_ACTIVE, STATE_CLOSED, STATE_RESOLVED
 
 pytestmark = pytest.mark.django_db
 
+PLUGIN_DIR = Path(__file__).resolve().parents[1]
 EXAMPLES_DIR = Path(__file__).resolve().parents[2] / "docs" / "servicenow-ticket-examples"
 REFRESH_COMMAND = "UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py"
 MARKER = f"<!-- Generated below this line by ticketing/tests/test_ticket_examples.py. To refresh: {REFRESH_COMMAND} -->"
@@ -61,6 +66,7 @@ FIELD_LABELS = {
     "subcategory": "Subcategory",
     "assignment_group": "Assignment group",
     "parent": "Parent incident",
+    "u_duplicate_of": "Duplicate of",
     "assigned_to": "Assigned to",
     "state": "State",
     "close_code": "Close code",
@@ -90,7 +96,9 @@ class RecordingServiceNow(ServiceNowClient):
         self.incidents = {}  # sys_id -> the incident's fields, as stored
         # (action, the body sent, the state the incident was left in, (method, path, params)), in order
         self.sent = []
+        self.write_sites = []  # the plugin's (module, function) that made each request in `sent`
         self.shown = []  # (heading, action, body, state, (method, path, params))
+        self.shown_sites = set()  # the write sites of the requests in `shown`
 
     def _request(self, method, table, sys_id=None, *, empty_on_404=False, params=None, **kwargs):
         fields = kwargs.get("json")
@@ -105,16 +113,17 @@ class RecordingServiceNow(ServiceNowClient):
             record = self.incidents[sys_id]
             record.update(fields)
             action = "update"
-            # The path carries the incident's sys_id, which the page names by its number.
-            path = f"{TABLE_API_PATH}/{table}/<sys_id of {record['number']}>"
+            path = f"{TABLE_API_PATH}/{table}/{sys_id}"
         else:
             raise AssertionError(f"Unexpected {method} to {table}")
         self.sent.append((action, fields, record["state"], (method, path, params)))
+        self.write_sites.append(plugin_caller())
         return record
 
     def _create(self, fields):
-        number = len(self.incidents) + 1
-        record = {"sys_id": f"sys-{number}", "number": f"INC{number:07d}", **fields}
+        number = f"INC{len(self.incidents) + 1:07d}"
+        # A real sys_id is 32 hex digits; this one names the incident, so the pages can.
+        record = {"sys_id": f"<sys_id of {number}>", "number": number, **fields}
         # What ServiceNow does with an incident sent without a state.
         record.setdefault("state", STATE_ACTIVE if fields.get("assigned_to") else STATE_NEW)
         self.incidents[record["sys_id"]] = record
@@ -125,14 +134,31 @@ class RecordingServiceNow(ServiceNowClient):
             return [{"sys_id": value}]
         return [record for record in self.incidents.values() if record.get(column) == value][:limit]
 
+    def filed_in_servicenow(self, **fields):
+        """An incident someone filed in ServiceNow directly (email, the portal), not sent by ColdFront."""
+        return self._create(fields)
+
     @contextmanager
-    def step(self, heading):
-        """Show what the code in this block sends, which must be one create or update, under `heading`."""
+    def step(self, *headings):
+        """Show what the code in this block sends, one create or update per heading, in order."""
         start = len(self.sent)
         yield
         sent = self.sent[start:]
-        assert len(sent) == 1, f"{heading!r} sent {len(sent)} requests; a step shows exactly one"
-        self.shown.append((heading, *sent[0]))
+        assert len(sent) == len(headings), f"{headings!r} sent {len(sent)} requests; a step shows one per heading"
+        self.shown += [(heading, *request) for heading, request in zip(headings, sent)]
+        self.shown_sites.update(self.write_sites[start:])
+
+
+def plugin_caller():
+    """The (module, function) in the plugin, outside the client and the tests, making this request."""
+    for frame in inspect.stack():
+        path = Path(frame.filename).resolve()
+        if not path.is_relative_to(PLUGIN_DIR):
+            continue
+        relative = path.relative_to(PLUGIN_DIR.parent).as_posix()
+        if "/tests/" not in relative and relative != "ticketing/client.py":
+            return (relative, frame.function)
+    return None
 
 
 # -- Rendering ----------------------------------------------------------------------------------
@@ -146,6 +172,9 @@ def table_value(key, value):
         value = value.replace(",", ", ")
     elif key == "state":
         value = f"{STATE_LABELS[value]} ({value})"
+    elif key == "u_duplicate_of":
+        # A sys_id, sent as is rather than looked up; name the incident it belongs to.
+        value = value.removeprefix("<sys_id of ").removesuffix(">")
     return str(value).replace("|", "\\|")
 
 
@@ -382,6 +411,8 @@ def hpc_account_setup_failed(snow, cast):
         tasks.file_hpc_account_failure_ticket("jdoe01", SETUP_FAILED)
     with snow.step("Resolved when a later attempt succeeds"):
         tasks.resolve_hpc_account_failure_ticket("jdoe01")
+    with snow.step("Reopened if it fails again after that"):
+        tasks.file_hpc_account_failure_ticket("jdoe01", SETUP_FAILED)
 
 
 @example_page("04-allocation-request.md")
@@ -488,6 +519,8 @@ def storage_job_failed_new_share(snow, cast):
         tasks.file_storage_failure_ticket(allocation.pk, state=state)
     with snow.step("Resolved when the job succeeds"):
         tasks.resolve_storage_failure_ticket(allocation.pk)
+    with snow.step("Reopened if it fails again after that"):
+        tasks.file_storage_failure_ticket(allocation.pk, state=state)
 
 
 @example_page("14-storage-job-failed-quota-change.md")
@@ -512,6 +545,24 @@ def added_to_project(snow, cast):
     add_member(project, cast.member.username, role="User")
     with snow.step("Filed resolved"):
         tasks.create_project_user_added_ticket(project.pk, cast.member.pk, requestor_pk=cast.approver.pk)
+
+
+@example_page("17-ticket-linked.md")
+def ticket_linked(snow, cast):
+    allocation = cast.storage("Tier 1 HPC", "10")
+    tasks.create_allocation_ticket(allocation.pk, requestor_pk=cast.pi.pk)
+    theirs = snow.filed_in_servicenow(caller_id=cast.pi.username, short_description="Storage for Smith Lab")
+    with snow.step("ColdFront's own ticket marked as a duplicate", "The customer's ticket linked"):
+        linking.link_ticket(theirs["number"], linking.link_targets(allocation)[0], cast.admin)
+
+
+@example_page("18-ticket-unlinked.md")
+def ticket_unlinked(snow, cast):
+    allocation = cast.storage("Tier 1 HPC", "10")
+    theirs = snow.filed_in_servicenow(caller_id=cast.pi.username, short_description="Storage for Smith Lab")
+    linking.link_ticket(theirs["number"], linking.link_targets(allocation)[0], cast.admin)
+    with snow.step("Unlinked"):
+        linking.unlink_ticket(FiledTicket.objects.get(), cast.admin)
 
 
 # -- The tests ------------------------------------------------------------------------------------
@@ -589,3 +640,39 @@ def test_render_request_shows_the_request_line_and_the_json_body():
     assert "POST /api/now/table/incident?sysparm_fields=sys_id,number\n" in block
     json_text = block.split("```json\n", 1)[1].split("\n```", 1)[0]
     assert json.loads(json_text) == body
+
+
+# -- Every write is shown -------------------------------------------------------------------------
+
+WRITE_METHODS = {"create_incident", "update_incident"}
+
+
+def servicenow_write_sites():
+    """Each (module, function) in the plugin that calls create_incident or update_incident."""
+    sites = set()
+    for path in sorted(PLUGIN_DIR.rglob("*.py")):
+        relative = path.relative_to(PLUGIN_DIR.parent).as_posix()
+        if "/tests/" in relative or relative == "ticketing/client.py":
+            continue
+        for function in ast.walk(ast.parse(path.read_text())):
+            if not isinstance(function, ast.FunctionDef):
+                continue
+            for node in ast.walk(function):
+                if isinstance(node, ast.Call) and getattr(node.func, "attr", None) in WRITE_METHODS:
+                    sites.add((relative, function.name))
+    return sites
+
+
+def test_every_servicenow_write_is_shown_on_an_example_page(tufts, monkeypatch, in_request):
+    shown = set()
+    for filename in PAGES:
+        # Each scenario expects a fresh database (its pages say project 1, allocation 1).
+        with transaction.atomic():
+            snow = RecordingServiceNow()
+            monkeypatch.setattr(servicenow, "client_from_settings", lambda: snow)
+            PAGES[filename](snow, Cast(in_request))
+            shown |= snow.shown_sites
+            transaction.set_rollback(True)
+
+    missing = servicenow_write_sites() - shown
+    assert not missing, f"Add an example page, or a step to one, for each ServiceNow write in: {sorted(missing)}"
