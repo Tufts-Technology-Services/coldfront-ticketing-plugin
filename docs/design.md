@@ -225,7 +225,7 @@ place and files nothing.
   someone has picked up keeps its assignee when ColdFront resolves it, except an admin's own request,
   which goes to the approving admin. Otherwise the assignee is the admin responsible: whoever
   activated or approved an allocation or change request (also for a storage failure ticket resolved
-  by a later success), and whoever linked a ServiceNow ticket, for the duplicate it marks. A project
+  by a later success). A project
   user notice goes to whoever made the change if they're a ticketing admin, and is otherwise left
   unassigned. Everything else, and these when the admin can't be found or ServiceNow doesn't know
   them, goes to the service account, `TICKETING_ASSIGNED_TO`: HPC account tickets, mainly.
@@ -282,11 +282,11 @@ it, so the tasks treat it as their own: the create task finds it and files nothi
 task resolves it with the customer message.
 
 If the plugin had already opened its own incident for the request, that one is marked as a
-duplicate of the linked one (`u_duplicate_of`, and an internal work note) and left open for staff to
-close in ServiceNow: the plugin never sets the Closed state itself, only Resolved. Linking is refused for an incident linked to something else, or one
-already resolved. A link can be undone until the ticket is resolved: unlinking clears the
-`correlation_id` (with an internal work note) and forgets the record, so the request can be linked
-again, or the plugin files its own when it resolves.
+duplicate of the linked one: the plugin sets `u_duplicate_of` and nothing else (no state, assignee
+or notes), and ServiceNow's own duplicate process takes it from there. Linking is refused for an
+incident linked to something else, or one already resolved. A link can be undone until the ticket
+is resolved: unlinking clears the `correlation_id` (with an internal work note) and forgets the
+record, so the request can be linked again, or the plugin files its own when it resolves.
 
 ## ServiceNow notes
 

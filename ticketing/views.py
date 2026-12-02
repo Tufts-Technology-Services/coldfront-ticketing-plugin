@@ -85,9 +85,7 @@ class LinkTicketView(LoginRequiredMixin, UserPassesTestMixin, View):
 
         message = f"Linked {linked.incident.number} to {target.description}."
         if linked.duplicate:
-            message += (
-                f" ColdFront's {linked.duplicate.number} was marked as a duplicate of it; close it in ServiceNow."
-            )
+            message += f" ColdFront's {linked.duplicate.number} was marked as a duplicate of it."
         messages.success(request, message)
         return back
 

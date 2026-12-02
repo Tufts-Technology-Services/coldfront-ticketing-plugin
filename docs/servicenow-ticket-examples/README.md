@@ -33,7 +33,6 @@ pages show them as `<sys_id of asmith02>` and the like, and an incident by its n
     storage failure ticket to the admin who approved its request;
   - a project user notice goes to whoever changed the project's users if they're an RCRM admin, and
     is otherwise left unassigned (shown as "no one");
-  - a duplicate ColdFront closes when a ServiceNow ticket is linked goes to the admin who linked it;
   - anything else goes to the ColdFront service account, the `TICKETING_ASSIGNED_TO` setting (shown
     as `svc_rcrm (TICKETING_ASSIGNED_TO)`): HPC account tickets, and the cases above when ColdFront
     can't tell who the admin was or ServiceNow doesn't know them.

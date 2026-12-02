@@ -8,10 +8,9 @@ their own: the create task finds it and files nothing, and the resolve task reso
 customer message, leaving its caller and watch list alone.
 
 If ColdFront already opened an incident for the request (the customer also submitted it in
-ColdFront, so allocation_new filed one), that one is marked as a duplicate of the linked incident
-(u_duplicate_of, and a work note) and left open: staff close it in ServiceNow, since ColdFront
-doesn't set the Closed state itself. Its correlation_id is cleared first, so two incidents never
-share one.
+ColdFront, so allocation_new filed one), that one is marked as a duplicate of the linked incident:
+ColdFront sets u_duplicate_of and nothing else, and ServiceNow's own duplicate process takes it from
+there. Its correlation_id is cleared first, so two incidents never share one.
 
 A link can be undone (unlink_ticket) until the ticket is resolved.
 
@@ -33,7 +32,6 @@ from ticketing.allocation_updates import resource_label
 from ticketing.client import IncidentRef
 from ticketing.models import FiledTicket
 from ticketing.slots import AllocationTicketSlot, TicketSlot, project_users_slot
-from ticketing.tasks.filing import default_assignment
 from ticketing.text import site_name
 from ticketing.tickets import DONE_STATES
 
@@ -153,20 +151,9 @@ def link_ticket(number, target: LinkTarget, linked_by) -> Linked:
                 f"by hand, as a duplicate of {ours.number}."
             )
         # Clear its correlation_id first: if setting ours then fails, nothing shares one, and
-        # linking again just sets it. It's left open for staff to close; unless someone picked it
-        # up, it goes to the admin linking.
-        client.update_incident(
-            ours.sys_id,
-            {
-                **default_assignment(client, ours, linked_by.username, ours.number),
-                "correlation_id": "",
-                "u_duplicate_of": incident.sys_id,
-                "work_notes": (
-                    f"Duplicate of {number}, which {linked_by.username} linked to this request in "
-                    f"{site_name()}. {site_name()} will resolve {number}; close this one in ServiceNow."
-                ),
-            },
-        )
+        # linking again just sets it. u_duplicate_of hands it to ServiceNow's own duplicate process,
+        # so ColdFront sets nothing else: no state, assignee or notes.
+        client.update_incident(ours.sys_id, {"correlation_id": "", "u_duplicate_of": incident.sys_id})
         duplicate = ours
         logger.info("Marked %s as a duplicate of %s (%s)", ours.number, number, target.correlation_id)
 
