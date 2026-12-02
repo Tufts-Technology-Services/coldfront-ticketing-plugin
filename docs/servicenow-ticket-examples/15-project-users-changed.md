@@ -44,3 +44,34 @@ Tufts Technology Services (TTS)
 Research Technology (RT)
 it.tufts.edu/research-technology
 ```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of bjones03>",
+  "caller_id": "<sys_id of asmith02>",
+  "contact_type": "self-service",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Project Users Changed | Smith Lab",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "watch_list": "<sys_id of asmith02>",
+  "u_action": "Move/Add/Change",
+  "state": "6",
+  "close_code": "Solved Remotely (Permanently)",
+  "close_notes": "Project users updated.",
+  "correlation_id": "coldfront:project-users:1:2026-12-02",
+  "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's\nresources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
+}
+```
+
+</details>

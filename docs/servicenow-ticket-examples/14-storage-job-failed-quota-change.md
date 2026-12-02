@@ -47,3 +47,31 @@ In RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/
 ```
 
 Nothing customer-visible: no one is emailed.
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of privera04>",
+  "caller_id": "<sys_id of privera04>",
+  "contact_type": "monitoring",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Tier 1 RStore: Storage Job Failed | Smith Lab",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "parent": "<sys_id of INC0000001>",
+  "u_action": "Move/Add/Change",
+  "description": "A storage job failed after approval in RCRM. The customer hasn't been told.\n\nJob:          Quota change\nState:        failed: quota below current usage\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nResource:     Tier 1 RStore\nPath:         smb://rstore.it.tufts.edu/smithlab$\nQuota:        8 TB\nApproved by:  privera04\nRequest:      INC0000001\n\nWhen the job succeeds, RCRM resolves the request's ticket and this one.\n\nIn RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
+  "correlation_id": "coldfront:allocation-change:1:storage-failed"
+}
+```
+
+</details>

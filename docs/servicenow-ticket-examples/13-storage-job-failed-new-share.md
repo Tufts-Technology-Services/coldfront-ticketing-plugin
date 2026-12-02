@@ -51,6 +51,34 @@ In RCRM: https://rcrm.it.tufts.edu/allocation/1/
 
 Nothing customer-visible: no one is emailed.
 
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of privera04>",
+  "caller_id": "<sys_id of privera04>",
+  "contact_type": "monitoring",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Tier 1 HPC: Storage Job Failed | Smith Lab",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "parent": "<sys_id of INC0000001>",
+  "u_action": "Activate/Setup/Install",
+  "description": "A storage job failed after approval in RCRM. The customer hasn't been told.\n\nJob:          Share creation\nState:        failed: VAST API timed out creating /cluster/tufts/smithlab\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nResource:     Tier 1 HPC\nPath:         /cluster/tufts/smithlab\nQuota:        10 TB\nApproved by:  privera04\nRequest:      INC0000001\n\nWhen the job succeeds, RCRM resolves the request's ticket and this one.\n\nIn RCRM: https://rcrm.it.tufts.edu/allocation/1/\n",
+  "correlation_id": "coldfront:allocation:1:storage-failed"
+}
+```
+
+</details>
+
 ### On a repeat failure
 
 **Work note (internal, not emailed)**
@@ -58,6 +86,22 @@ Nothing customer-visible: no one is emailed.
 ```text
 Share creation failed again: failed: VAST API timed out creating /cluster/tufts/smithlab
 ```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "work_notes": "Share creation failed again: failed: VAST API timed out creating /cluster/tufts/smithlab"
+}
+```
+
+</details>
 
 ### Resolved when the job succeeds
 
@@ -67,3 +111,22 @@ Share creation failed again: failed: VAST API timed out creating /cluster/tufts/
 | State | Resolved (6) |
 | Close code | Solved Remotely (Permanently) |
 | Close notes | Share creation succeeded on a later attempt. |
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "assigned_to": "<sys_id of privera04>",
+  "state": "6",
+  "close_code": "Solved Remotely (Permanently)",
+  "close_notes": "Share creation succeeded on a later attempt."
+}
+```
+
+</details>

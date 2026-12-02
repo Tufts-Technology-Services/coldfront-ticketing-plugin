@@ -47,3 +47,31 @@ Review in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/
 ```
 
 Nothing customer-visible: no one is emailed.
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of bjones03>",
+  "caller_id": "<sys_id of asmith02>",
+  "contact_type": "self-service",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Tier 1 HPC: Quota Change Request | 20 TB | smithlab",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "watch_list": "<sys_id of asmith02>",
+  "u_action": "Move/Add/Change",
+  "description": "Allocation change requested in RCRM.\n\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nRequested by: Bea Jones (bjones03)\nResource:     Tier 1 HPC\nPath:         /cluster/tufts/smithlab\n\nRequested changes:\n- Storage Quota (TB): 10 -> 20\n\nReason for change:\nNew imaging instrument doubles our data rate this year.\n\nReview in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
+  "correlation_id": "coldfront:allocation-change:1"
+}
+```
+
+</details>

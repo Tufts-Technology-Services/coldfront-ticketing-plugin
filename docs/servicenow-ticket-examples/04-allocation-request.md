@@ -48,3 +48,31 @@ Review in RCRM: https://rcrm.it.tufts.edu/allocation/1/
 ```
 
 Nothing customer-visible: no one is emailed.
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of asmith02>",
+  "caller_id": "<sys_id of asmith02>",
+  "contact_type": "self-service",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Tier 1 HPC: New Allocation Request | 10 TB | Smith Lab",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "watch_list": "<sys_id of bjones03>",
+  "u_action": "Activate/Setup/Install",
+  "description": "New allocation requested in RCRM.\n\nProject:            Smith Lab\nOwner:              Alex Smith (asmith02)\nRequested by:       Alex Smith (asmith02)\nResource:           Tier 1 HPC\nStorage Quota (TB): 10\n\nReason for request:\nSequencing data for the 2026-27 NIH R01 project.\n\nReview in RCRM: https://rcrm.it.tufts.edu/allocation/1/",
+  "correlation_id": "coldfront:allocation:1"
+}
+```
+
+</details>

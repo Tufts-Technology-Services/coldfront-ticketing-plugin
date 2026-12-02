@@ -60,3 +60,33 @@ Tufts Technology Services (TTS)
 Research Technology (RT)
 it.tufts.edu/research-technology
 ```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of slee05>",
+  "caller_id": "<sys_id of asmith02>",
+  "contact_type": "self-service",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of Research Data Storage>",
+  "short_description": "Added to Project | Smith Lab | slee05",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "u_action": "Move/Add/Change",
+  "state": "6",
+  "close_code": "Solved Remotely (Permanently)",
+  "close_notes": "User added to project.",
+  "correlation_id": "coldfront:project-user-added:1:slee05:2026-12-02",
+  "comments": "Hello,\n\nYou have been added to the project \"Smith Lab\" by Bea Jones. Please reference the self-service guide below for storage access. NOTE: It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.\n\nTiered Storage Allocation Self-Service Access Guides\nTier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#access-methods)\nTier 1 RStore (https://rtguides.it.tufts.edu/storage/systems/20-tier1-rstore.html#access-methods)\nTier 2 Research (https://rtguides.it.tufts.edu/storage/systems/30-tier2.html#access-method-globus)\n\nResearch Computing Resource Manager (RCRM): The RCRM is now available at https://rcrm.it.tufts.edu/, providing owners and approvers with self-service tools to manage user access, request research storage quota adjustment, and update billing information for tiered research storage charge-backs. Please see the Research Technology Guides RCRM for detailed instructions. https://rtguides.it.tufts.edu/storage/rcrm/index.html\n\nInterested in a quick demo? Go to the link below to schedule an RCRM consultation to learn how to make the most of these self-service features.\nhttps://outlook.office.com/book/RDMSSupport@tufts.edu\n\nTiered Research Storage Charge-Back: Storage owners and approvers should manage research storage resources, plan and budget accordingly for any potential storage charges. For complete details about the charge-back model, including frequently asked questions, please visit the resources below:\n\nhttps://it.tufts.edu/research-data-storage#changes\nhttps://it.tufts.edu/research-data-storage-faq\n\nPlease email TTS-Research@tufts.edu for additional support.\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
+}
+```
+
+</details>

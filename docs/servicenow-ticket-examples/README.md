@@ -13,6 +13,11 @@ Research Systems.
 Each page says when the ticket is filed, then shows each step of its life: the fields set, and the
 text.
 
+Under each step, **Table API request** (click to open) shows the request ColdFront sends: the method
+and path, and the JSON body. Reference fields (the caller, contact person, watch list, assignee,
+assignment group, business service and parent) hold sys_ids that ColdFront looks up first; the
+pages show them as `<sys_id of asmith02>` and the like, and an incident by its number.
+
 - **Description** and **work notes** are internal. Only people working the ticket see them.
 - **Additional comments** are customer-visible. ServiceNow emails them to the contact person and
   everyone on the watch list. It doesn't email the caller, so anyone who must hear is the contact
