@@ -4,7 +4,8 @@ When: setting up an HPC account fails (`hpc_account_provisioning_failed`).
 
 Only admins are on this ticket; the user isn't emailed. It is a child of the account's own ticket
 when there is one (as in this example, where the account was waiting for a UID). A repeat failure
-adds a work note instead of another ticket, and a later success resolves it.
+adds a work note instead of another ticket, and a later success resolves it. A failure after
+that reopens it, with a work note.
 
 <!-- Generated below this line by ticketing/tests/test_ticket_examples.py. To refresh: UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py -->
 
@@ -116,6 +117,35 @@ PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sy
   "state": "6",
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Setting up the HPC account succeeded on a later attempt."
+}
+```
+
+</details>
+
+### Reopened if it fails again after that
+
+| Field | Value |
+|---|---|
+| State | Active (2) |
+
+**Work note (internal, not emailed)**
+
+```text
+Setting up the HPC account failed again: Could not create home directory /cluster/home/jdoe01: permission denied
+```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "work_notes": "Setting up the HPC account failed again: Could not create home directory /cluster/home/jdoe01: permission denied",
+  "state": "2"
 }
 ```
 

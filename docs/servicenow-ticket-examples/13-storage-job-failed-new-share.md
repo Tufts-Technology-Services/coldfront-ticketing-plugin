@@ -7,7 +7,8 @@ Only admins are on this ticket; the customer isn't emailed, and the request's ti
 is a child of the [allocation request](04-allocation-request.md)'s ticket, with the admin who
 activated the allocation as caller and contact person: unlike the customer tickets, the PI isn't the
 caller, so the ticket stays out of their view. A repeat failure adds a work note, and a later success resolves
-it (and the request's ticket, with the customer's message).
+it (and the request's ticket, with the customer's message). A failure after that reopens it, with a
+work note.
 
 <!-- Generated below this line by ticketing/tests/test_ticket_examples.py. To refresh: UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py -->
 
@@ -126,6 +127,35 @@ PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sy
   "state": "6",
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Share creation succeeded on a later attempt."
+}
+```
+
+</details>
+
+### Reopened if it fails again after that
+
+| Field | Value |
+|---|---|
+| State | Active (2) |
+
+**Work note (internal, not emailed)**
+
+```text
+Share creation failed again: failed: VAST API timed out creating /cluster/tufts/smithlab
+```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "work_notes": "Share creation failed again: failed: VAST API timed out creating /cluster/tufts/smithlab",
+  "state": "2"
 }
 ```
 

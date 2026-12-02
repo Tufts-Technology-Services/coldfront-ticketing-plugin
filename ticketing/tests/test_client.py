@@ -213,3 +213,33 @@ def test_update_incident_truncates_long_text(client, api):
     client.update_incident("i-1", {"comments": "x" * 10_000})
 
     assert len(json.loads(patch.calls[0].request.body)["comments"]) == 4000
+
+
+# -- ColdFront never closes an incident -------------------------------------------------------
+
+
+@pytest.mark.parametrize("closed", ["7", 7])
+def test_update_incident_refuses_the_closed_state(client, api, closed):
+    with pytest.raises(ValueError, match="Closed"):
+        client.update_incident("i-1", {"state": closed, "close_notes": "Duplicate ticket"})
+
+    assert len(api.calls) == 0  # nothing sent
+
+
+def test_create_incident_refuses_the_closed_state(client, api):
+    closed_ticket = ServiceNowIncident(**{**ticket().__dict__, "state": "7"})
+
+    with pytest.raises(ValueError, match="Closed"):
+        client.create_incident(closed_ticket)
+
+    assert not [call for call in api.calls if call.request.method == "POST"]
+
+
+@pytest.mark.parametrize("write", ["create", "update"])
+def test_the_table_primitives_refuse_the_closed_state_on_incidents(client, api, write):
+    args = ("incident", {"state": "7"}) if write == "create" else ("incident", "i-1", {"state": "7"})
+
+    with pytest.raises(ValueError, match="Closed"):
+        getattr(client, write)(*args)
+
+    assert len(api.calls) == 0

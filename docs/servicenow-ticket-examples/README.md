@@ -33,7 +33,6 @@ pages show them as `<sys_id of asmith02>` and the like, and an incident by its n
     storage failure ticket to the admin who approved its request;
   - a project user notice goes to whoever changed the project's users if they're an RCRM admin, and
     is otherwise left unassigned (shown as "no one");
-  - a duplicate ColdFront closes when a ServiceNow ticket is linked goes to the admin who linked it;
   - anything else goes to the ColdFront service account, the `TICKETING_ASSIGNED_TO` setting (shown
     as `svc_rcrm (TICKETING_ASSIGNED_TO)`): HPC account tickets, and the cases above when ColdFront
     can't tell who the admin was or ServiceNow doesn't know them.
@@ -85,6 +84,13 @@ paragraph, since they aren't charged for. Each page says which resources share i
 | [Project users changed](15-project-users-changed.md) | Someone is added to or removed from a project (at most once a day per project) | Whoever made the change, PI and Approvers |
 | [Added to a project](16-added-to-project.md) | Someone is added to a project | The person added |
 
+**Linking tickets filed in ServiceNow**
+
+| Page | Sent when | Who is emailed |
+|---|---|---|
+| [Ticket linked from ServiceNow](17-ticket-linked.md) | An admin links a customer's incident to a request; marks ColdFront's own as a duplicate | No one |
+| [Ticket unlinked](18-ticket-unlinked.md) | An admin undoes a link | No one |
+
 ## Not shown
 
 - **The generic messages** for resources that aren't storage: every Tufts resource is storage
@@ -102,5 +108,7 @@ review the diff:
 UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py
 ```
 
-A new page needs a scenario in that module; the suite also fails on a page without one. The
+Every create and update ColdFront sends to ServiceNow is shown on some page: the suite fails when
+code that writes to ServiceNow isn't run by any page's scenario. A new page needs a scenario in that
+module; the suite also fails on a page without one. The
 refresh then creates the page, with placeholder prose above the marker to replace.

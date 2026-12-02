@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 import requests
 
-from ticketing.tickets import ServiceNowIncident, to_payload, to_update
+from ticketing.tickets import STATE_CLOSED, ServiceNowIncident, to_payload, to_update
 
 DEFAULT_TIMEOUT = 30
 INCIDENT_TABLE = "incident"
@@ -23,6 +23,17 @@ class ServiceNowError(Exception):
 
 class UnknownReference(ServiceNowError, LookupError):
     """A lookup didn't match exactly one record. to_payload drops these from list fields."""
+
+
+def refuse_closed_state(table, fields):
+    """Raise ValueError if `fields` would set an incident's state to Closed.
+
+    ColdFront resolves incidents, and marks duplicates, but never closes one: staff close incidents
+    in ServiceNow (decided 2026-12-02). Every incident write passes through here, so no code path can
+    send it.
+    """
+    if table == INCIDENT_TABLE and "state" in fields and str(fields["state"]) == STATE_CLOSED:
+        raise ValueError(f"Refusing to set an incident's state to Closed ({STATE_CLOSED}); staff close incidents")
 
 
 @dataclass(frozen=True)
@@ -65,10 +76,12 @@ class ServiceNowClient:
         return response.json()["result"]
 
     def create(self, table, fields, *, return_fields=("sys_id",)):
+        refuse_closed_state(table, fields)
         params = {"sysparm_fields": ",".join(return_fields), "sysparm_exclude_reference_link": "true"}
         return self._request("POST", table, json=fields, params=params)
 
     def update(self, table, sys_id, fields, *, return_fields=("sys_id",)):
+        refuse_closed_state(table, fields)
         params = {"sysparm_fields": ",".join(return_fields), "sysparm_exclude_reference_link": "true"}
         return self._request("PATCH", table, sys_id, json=fields, params=params)
 
@@ -100,6 +113,7 @@ class ServiceNowClient:
     # -- Incidents -----------------------------------------------------------------------------
 
     def create_incident(self, incident: ServiceNowIncident) -> IncidentRef:
+        refuse_closed_state(INCIDENT_TABLE, {"state": incident.state} if incident.state else {})
         payload = to_payload(incident, self.sys_id_for)
         result = self.create(INCIDENT_TABLE, payload, return_fields=("sys_id", "number"))
         return IncidentRef(sys_id=result["sys_id"], number=result["number"])
@@ -129,6 +143,7 @@ class ServiceNowClient:
     def update_incident(self, sys_id, fields: dict) -> None:
         """Apply a partial update. Leave keys out rather than passing None; long text is truncated,
         and references (e.g. assigned_to) are given in ColdFront's terms and resolved as on create."""
+        refuse_closed_state(INCIDENT_TABLE, fields)
         self.update(INCIDENT_TABLE, sys_id, to_update(fields, self.sys_id_for))
 
 
