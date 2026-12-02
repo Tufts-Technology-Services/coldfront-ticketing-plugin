@@ -158,7 +158,7 @@ def test_linking_adopts_the_incident(pi, admin, snow):
     assert ticket.kind == FiledTicket.Kind.ALLOCATION
 
 
-def test_coldfronts_own_incident_is_closed_as_a_duplicate(pi, admin, snow):
+def test_coldfronts_own_incident_is_marked_as_a_duplicate_and_left_open(pi, admin, snow):
     allocation, _ = make_storage_allocation(pi)
     ours = tasks.create_allocation_ticket(allocation.pk)
     theirs = snow.add()
@@ -166,14 +166,14 @@ def test_coldfronts_own_incident_is_closed_as_a_duplicate(pi, admin, snow):
     linked = linking.link_ticket(theirs["number"], allocation_target(allocation), admin)
 
     assert linked.duplicate == ours
-    closed = snow.by_number(ours.number)
-    assert closed["state"] == "7"
-    assert closed["u_duplicate_of"] == theirs["sys_id"]
-    assert closed["close_notes"] == "Duplicate ticket"
-    assert closed["correlation_id"] == ""
-    assert closed["assigned_to"] == "admin01"  # it was unassigned, so the admin who linked it
-    [closing] = [fields for sys_id, fields in snow.updates if sys_id == ours.sys_id]
-    assert "close_code" not in closing  # Tufts closes duplicates without one
+    marked = snow.by_number(ours.number)
+    assert marked["u_duplicate_of"] == theirs["sys_id"]
+    assert marked["correlation_id"] == ""
+    assert marked["assigned_to"] == "admin01"  # it was unassigned, so the admin who linked it, to close
+    [marking] = [fields for sys_id, fields in snow.updates if sys_id == ours.sys_id]
+    # Staff close it in ServiceNow: ColdFront sets no state and nothing that only closing uses.
+    assert not {"state", "close_code", "close_notes"} & marking.keys()
+    assert theirs["number"] in marking["work_notes"] and "admin01" in marking["work_notes"]
     assert theirs["correlation_id"] == f"coldfront:allocation:{allocation.pk}"
     assert FiledTicket.objects.get().number == theirs["number"]  # the record now points at theirs
 
@@ -199,7 +199,7 @@ def test_a_duplicate_someone_picked_up_keeps_its_assignee(pi, admin, snow):
     linking.link_ticket(theirs["number"], allocation_target(allocation), admin)
 
     assert ours["assigned_to"] == "u-admin"
-    assert ours["state"] == "7"
+    assert ours["state"] == "2"
 
 
 def test_linking_again_changes_nothing(pi, admin, snow):
@@ -360,7 +360,7 @@ def test_posting_links_and_returns_to_the_allocation(pi, admin, client, snow):
     assert response.url == reverse("allocation-detail", kwargs={"pk": allocation.pk})
     assert flashed(response) == [
         f"Linked {theirs['number']} to the allocation request. "
-        f"ColdFront's {ours.number} was closed as a duplicate of it."
+        f"ColdFront's {ours.number} was marked as a duplicate of it; close it in ServiceNow."
     ]
 
 

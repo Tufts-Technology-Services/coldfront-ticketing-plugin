@@ -8,9 +8,10 @@ their own: the create task finds it and files nothing, and the resolve task reso
 customer message, leaving its caller and watch list alone.
 
 If ColdFront already opened an incident for the request (the customer also submitted it in
-ColdFront, so allocation_new filed one), that one is closed as a duplicate of the linked incident, the
-way Tufts staff close duplicates: u_duplicate_of, state Closed, close notes "Duplicate ticket", no
-close code. Its correlation_id is cleared first, so two incidents never share one.
+ColdFront, so allocation_new filed one), that one is marked as a duplicate of the linked incident
+(u_duplicate_of, and a work note) and left open: staff close it in ServiceNow, since ColdFront
+doesn't set the Closed state itself. Its correlation_id is cleared first, so two incidents never
+share one.
 
 A link can be undone (unlink_ticket) until the ticket is resolved.
 
@@ -34,12 +35,11 @@ from ticketing.models import FiledTicket
 from ticketing.slots import AllocationTicketSlot, TicketSlot, project_users_slot
 from ticketing.tasks.filing import default_assignment
 from ticketing.text import site_name
-from ticketing.tickets import DONE_STATES, STATE_CLOSED
+from ticketing.tickets import DONE_STATES
 
 logger = logging.getLogger(__name__)
 
 INCIDENT_NUMBER = re.compile(r"^INC\d+$")
-DUPLICATE_CLOSE_NOTES = "Duplicate ticket"
 # The link form's group for a project's own targets (today's user changes).
 PROJECT_GROUP = "This project"
 # Allocations a project page's link form leaves out: nothing will be resolved for them. Their own
@@ -153,19 +153,22 @@ def link_ticket(number, target: LinkTarget, linked_by) -> Linked:
                 f"by hand, as a duplicate of {ours.number}."
             )
         # Clear its correlation_id first: if setting ours then fails, nothing shares one, and
-        # linking again just sets it. Unless someone picked it up, it's closed by the admin linking.
+        # linking again just sets it. It's left open for staff to close; unless someone picked it
+        # up, it goes to the admin linking.
         client.update_incident(
             ours.sys_id,
             {
                 **default_assignment(client, ours, linked_by.username, ours.number),
                 "correlation_id": "",
                 "u_duplicate_of": incident.sys_id,
-                "state": STATE_CLOSED,
-                "close_notes": DUPLICATE_CLOSE_NOTES,
+                "work_notes": (
+                    f"Duplicate of {number}, which {linked_by.username} linked to this request in "
+                    f"{site_name()}. {site_name()} will resolve {number}; close this one in ServiceNow."
+                ),
             },
         )
         duplicate = ours
-        logger.info("Closed %s as a duplicate of %s (%s)", ours.number, number, target.correlation_id)
+        logger.info("Marked %s as a duplicate of %s (%s)", ours.number, number, target.correlation_id)
 
     if incident.correlation_id != target.correlation_id:
         client.update_incident(incident.sys_id, {"correlation_id": target.correlation_id})
@@ -193,7 +196,7 @@ def unlink_ticket(filed: FiledTicket, unlinked_by) -> None:
     Clears the incident's correlation_id, with an internal work note saying who unlinked it, and
     deletes the FiledTicket, so ColdFront no longer treats the incident as the request's: the request
     can be linked again, and with no link its resolve files a ticket already resolved. If linking
-    closed ColdFront's own incident as a duplicate, that one stays closed.
+    marked ColdFront's own incident as a duplicate, that one stays marked.
     """
     if filed.source != FiledTicket.Source.LINKED:
         raise LinkError(f"ColdFront filed {filed.number} itself; only linked tickets can be unlinked")

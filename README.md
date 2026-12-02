@@ -204,7 +204,10 @@ Ticketing admins can see them in two places:
   its request or a change request; on a project's page, today's project user changes or any of its
   allocations' requests, grouped by allocation (Denied, Expired and Revoked allocations are left out
   there; their own pages still offer them). ColdFront then resolves that incident instead of
-  filing its own, and closes any incident it had already opened for the request as a duplicate.
+  filing its own. Any incident ColdFront had already opened for the request is marked as a
+  duplicate of it (`u_duplicate_of`, with a work note) and left open, assigned to the admin who
+  linked it unless someone picked it up, to close in ServiceNow: ColdFront doesn't set the Closed
+  state itself.
   The card shows for ticketing admins even with no tickets, for the form.
 
   Each row names what the ticket is for, such as "RStore allocation (New, 2026-10-14)", linked to
