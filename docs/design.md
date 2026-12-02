@@ -290,6 +290,9 @@ again, or the plugin files its own when it resolves.
 
 ## ServiceNow notes
 
+- **The plugin never closes an incident.** It resolves them (state `6`) and leaves closing to staff
+  in ServiceNow. The client refuses any incident write that sets state Closed (`7`), before anything
+  is sent.
 - **Reference fields** (caller, contact, assignee, watch list, assignment group, business service,
   parent) take `sys_id`s. The payload (`ServiceNowIncident`) holds ColdFront's terms (usernames,
   group names, incident numbers) and resolves them when it's sent.
