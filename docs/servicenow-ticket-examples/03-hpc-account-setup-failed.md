@@ -41,6 +41,34 @@ When setting it up succeeds, RCRM welcomes the user and resolves this ticket.
 
 Nothing customer-visible: no one is emailed.
 
+<details>
+
+<summary>Table API request</summary>
+
+```http
+POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "u_incident_type": "Request",
+  "u_contact_person": "<sys_id of svc_rcrm>",
+  "caller_id": "<sys_id of svc_rcrm>",
+  "contact_type": "monitoring",
+  "category": "Research",
+  "subcategory": "Research Systems",
+  "u_business_service": "<sys_id of High Performance Computing (HPC)>",
+  "short_description": "HPC Account Setup Failed | jdoe01",
+  "assignment_group": "<sys_id of TTS Research Technology>",
+  "parent": "<sys_id of INC0000001>",
+  "u_action": "Activate/Setup/Install",
+  "description": "Setting up an HPC account failed in RCRM. The user hasn't been told.\n\nUser:     Jordan Doe (jdoe01)\nEmail:    jordan.doe@tufts.edu\nReason:   Could not create home directory /cluster/home/jdoe01: permission denied\nRequest:  INC0000001\n\nWhen setting it up succeeds, RCRM welcomes the user and resolves this ticket.\n",
+  "correlation_id": "coldfront:hpc-account:jdoe01:failed"
+}
+```
+
+</details>
+
 ### On a repeat failure
 
 **Work note (internal, not emailed)**
@@ -48,6 +76,22 @@ Nothing customer-visible: no one is emailed.
 ```text
 Setting up the HPC account failed again: Could not create home directory /cluster/home/jdoe01: permission denied
 ```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "work_notes": "Setting up the HPC account failed again: Could not create home directory /cluster/home/jdoe01: permission denied"
+}
+```
+
+</details>
 
 ### Resolved when a later attempt succeeds
 
@@ -57,3 +101,22 @@ Setting up the HPC account failed again: Could not create home directory /cluste
 | State | Resolved (6) |
 | Close code | Solved Remotely (Permanently) |
 | Close notes | Setting up the HPC account succeeded on a later attempt. |
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000002>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
+  "assigned_to": "<sys_id of svc_rcrm>",
+  "state": "6",
+  "close_code": "Solved Remotely (Permanently)",
+  "close_notes": "Setting up the HPC account succeeded on a later attempt."
+}
+```
+
+</details>

@@ -11,6 +11,7 @@ Only the steps a scenario wraps in `snow.step(heading)` are shown; the rest is s
 the request ticket that a page's resolve then resolves.
 """
 
+import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
@@ -22,9 +23,9 @@ from coldfront.core.utils import mail
 
 from ticketing import client as servicenow
 from ticketing import tasks
-from ticketing.client import INCIDENT_TABLE, ServiceNowClient
+from ticketing.client import INCIDENT_TABLE, TABLE_API_PATH, ServiceNowClient
 from ticketing.tests.test_allocation_updates import add_group, add_member, add_project_key, add_windows_path
-from ticketing.tickets import STATE_ACTIVE, STATE_CLOSED, STATE_RESOLVED
+from ticketing.tickets import REFERENCE_FIELDS, STATE_ACTIVE, STATE_CLOSED, STATE_RESOLVED
 
 pytestmark = pytest.mark.django_db
 
@@ -78,32 +79,48 @@ WORK_NOTE = "**Work note (internal, not emailed)**"
 class RecordingServiceNow(ServiceNowClient):
     """The real client, with the Table API answered from memory and each step's request recorded.
 
-    Reference lookups answer with the value itself, so the pages name people and groups as ColdFront
-    does rather than by sys_id.
+    It stands in at _request, below the client's create, update and find, so what it records is the
+    request the client builds: method, path, query parameters and JSON body. Reference lookups
+    answer with the value itself, so the pages name people and groups as ColdFront does rather than
+    by sys_id.
     """
 
     def __init__(self):
         super().__init__("https://servicenow.invalid", "", "")
         self.incidents = {}  # sys_id -> the incident's fields, as stored
-        self.sent = []  # (action, the body sent, the state the incident was left in), in order
-        self.shown = []  # (heading, action, body, state)
+        # (action, the body sent, the state the incident was left in, (method, path, params)), in order
+        self.sent = []
+        self.shown = []  # (heading, action, body, state, (method, path, params))
 
-    def create(self, table, fields, *, return_fields=("sys_id",)):
+    def _request(self, method, table, sys_id=None, *, empty_on_404=False, params=None, **kwargs):
+        fields = kwargs.get("json")
+        if method == "GET":
+            column, value = params["sysparm_query"].split("=", 1)
+            return self._find(table, column, value, int(params["sysparm_limit"]))
+        if method == "POST":
+            record = self._create(fields)
+            action = "create"
+            path = f"{TABLE_API_PATH}/{table}"
+        elif method == "PATCH":
+            record = self.incidents[sys_id]
+            record.update(fields)
+            action = "update"
+            # The path carries the incident's sys_id, which the page names by its number.
+            path = f"{TABLE_API_PATH}/{table}/<sys_id of {record['number']}>"
+        else:
+            raise AssertionError(f"Unexpected {method} to {table}")
+        self.sent.append((action, fields, record["state"], (method, path, params)))
+        return record
+
+    def _create(self, fields):
         number = len(self.incidents) + 1
         record = {"sys_id": f"sys-{number}", "number": f"INC{number:07d}", **fields}
         # What ServiceNow does with an incident sent without a state.
         record.setdefault("state", STATE_ACTIVE if fields.get("assigned_to") else STATE_NEW)
         self.incidents[record["sys_id"]] = record
-        self.sent.append(("create", fields, record["state"]))
         return record
 
-    def update(self, table, sys_id, fields, *, return_fields=("sys_id",)):
-        record = self.incidents[sys_id]
-        record.update(fields)
-        self.sent.append(("update", fields, record["state"]))
-        return record
-
-    def find(self, table, column, value, *, return_fields=("sys_id",), limit=1):
+    def _find(self, table, column, value, limit):
         if table != INCIDENT_TABLE:
             return [{"sys_id": value}]
         return [record for record in self.incidents.values() if record.get(column) == value][:limit]
@@ -137,7 +154,39 @@ def text_block(caption, text):
     return f"{caption}\n\n```text\n{text.rstrip(chr(10))}\n```"
 
 
-def render_step(heading, action, sent, state):
+def as_sent(fields):
+    """`fields` as ServiceNow receives them: each reference value is a sys_id the plugin looked up.
+
+    The recording client answers lookups with the value itself, so the tables can name people and
+    groups; the request's JSON shows a placeholder naming whose sys_id goes there instead.
+    """
+
+    def placeholder(value):
+        return f"<sys_id of {value}>"
+
+    sent = {}
+    for key, value in fields.items():
+        if key in REFERENCE_FIELDS:
+            value = ",".join(placeholder(member) for member in value.split(","))
+        sent[key] = value
+    return sent
+
+
+def render_request(method, path, params, body):
+    """The Table API request behind a step, as a collapsed block: the request line and the JSON body."""
+    query = "&".join(f"{key}={value}" for key, value in params.items())
+    return "\n\n".join(
+        [
+            "<details>",
+            "<summary>Table API request</summary>",
+            f"```http\n{method} {path}?{query}\n```",
+            f"```json\n{json.dumps(body, indent=2, ensure_ascii=False)}\n```",
+            "</details>",
+        ]
+    )
+
+
+def render_step(heading, action, sent, state, request):
     fields = dict(sent)
     parts = [f"### {heading}"]
     if action == "create" and "state" not in fields:
@@ -163,6 +212,7 @@ def render_step(heading, action, sent, state):
         parts.append(text_block(WORK_NOTE, fields["work_notes"]))
     if action == "create" and not comments:
         parts.append(NOTHING_EMAILED)
+    parts.append(render_request(*request, as_sent(sent)))
     return "\n\n".join(parts)
 
 
@@ -510,3 +560,32 @@ def test_every_example_page_has_a_scenario():
     pages = {path.name for path in EXAMPLES_DIR.glob("*.md")} - {"README.md"}
 
     assert pages == set(PAGES)
+
+
+def test_as_sent_shows_a_placeholder_sys_id_for_each_reference():
+    fields = {
+        "caller_id": "asmith02",
+        "watch_list": "asmith02,bjones03",
+        "assignment_group": "TTS Research Technology",
+        "parent": "INC0000001",
+        "short_description": "asmith02",
+    }
+
+    assert as_sent(fields) == {
+        "caller_id": "<sys_id of asmith02>",
+        "watch_list": "<sys_id of asmith02>,<sys_id of bjones03>",
+        "assignment_group": "<sys_id of TTS Research Technology>",
+        "parent": "<sys_id of INC0000001>",
+        "short_description": "asmith02",
+    }
+
+
+def test_render_request_shows_the_request_line_and_the_json_body():
+    body = {"caller_id": "<sys_id of asmith02>", "description": "Line one\nLine two"}
+
+    block = render_request("POST", "/api/now/table/incident", {"sysparm_fields": "sys_id,number"}, body)
+
+    assert block.startswith("<details>")
+    assert "POST /api/now/table/incident?sysparm_fields=sys_id,number\n" in block
+    json_text = block.split("```json\n", 1)[1].split("\n```", 1)[0]
+    assert json.loads(json_text) == body
