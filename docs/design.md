@@ -255,6 +255,8 @@ the link form), whose requests open no ticket, and who is left out of project no
 - **Customer messages end at "Thank you,"** with no signature of ours. ServiceNow appends its own
   to every customer email: a signature (on resolved tickets, the assignee's name first), the
   group's contact details and a footer. A signature in the template would come out twice.
+- **One paragraph per line** in the templates. Emails keep every line break as written, so a
+  paragraph wrapped by hand breaks mid-sentence; blank lines must be empty, not hold a space.
 - **Roles are named as Tufts names them:** ticket text says "Owner" for ColdFront's PI and
   "Approver" for its Manager role, never "PI" or "Manager".
 - **The site's name** in ticket text ("View in RCRM: ...") is `TICKETING_SITE_NAME`, default

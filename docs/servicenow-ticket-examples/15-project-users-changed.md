@@ -34,8 +34,7 @@ person, and the PI and other Approvers are watch-listed. Here an Approver made t
 ```text
 Hello,
 
-The users on your project "Smith Lab" in RCRM have changed. Access to the project's
-resources is being updated to match.
+The users on your project "Smith Lab" in RCRM have changed. Access to the project's resources is being updated to match.
 
 To see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/
 
@@ -70,7 +69,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Project users updated.",
   "correlation_id": "coldfront:project-users:1:2026-12-08",
-  "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's\nresources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,"
+  "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's resources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,"
 }
 ```
 
