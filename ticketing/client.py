@@ -4,11 +4,14 @@ No Django imports at module level, so it is testable standalone; client_from_set
 Django settings when a task needs a configured client.
 """
 
+import logging
 from dataclasses import dataclass, field
 
 import requests
 
 from ticketing.tickets import STATE_CLOSED, ServiceNowIncident, to_payload, to_update
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_TIMEOUT = 30
 INCIDENT_TABLE = "incident"
@@ -50,8 +53,10 @@ class IncidentRef:
 
 
 class ServiceNowClient:
-    def __init__(self, base_url, username, password, *, timeout=DEFAULT_TIMEOUT, session=None):
+    def __init__(self, base_url, username, password, *, timeout=DEFAULT_TIMEOUT, session=None, no_location_for=()):
         self.base_url = base_url.rstrip("/")
+        # Callers whose location isn't looked up: the service account, which isn't anywhere.
+        self.no_location_for = frozenset(no_location_for)
         self.timeout = timeout
         self.session = session or requests.Session()
         self.session.auth = (username, password)
@@ -110,11 +115,27 @@ class ServiceNowClient:
             self._sys_ids[key] = matches[0]["sys_id"]
         return self._sys_ids[key]
 
+    def user_location(self, utln) -> str | None:
+        """The sys_id of `utln`'s sys_user.location (a cmn_location), or None if they have none or the
+        lookup fails, which is logged: a ticket shouldn't fail for want of a location."""
+        try:
+            matches = self.find("sys_user", "user_name", utln, return_fields=("location",))
+        except (ServiceNowError, ValueError, requests.RequestException) as e:
+            logger.warning("Couldn't look up %s's location; filing without one: %s", utln, e)
+            return None
+        # An empty reference comes back as "".
+        return (matches[0].get("location") or None) if matches else None
+
     # -- Incidents -----------------------------------------------------------------------------
 
     def create_incident(self, incident: ServiceNowIncident) -> IncidentRef:
         refuse_closed_state(INCIDENT_TABLE, {"state": incident.state} if incident.state else {})
         payload = to_payload(incident, self.sys_id_for)
+        # The affected client's building. sys_user.location and incident.location both point at
+        # cmn_location, so the sys_id carries straight over.
+        location = None if incident.caller_id in self.no_location_for else self.user_location(incident.caller_id)
+        if location:
+            payload["location"] = location
         result = self.create(INCIDENT_TABLE, payload, return_fields=("sys_id", "number"))
         return IncidentRef(sys_id=result["sys_id"], number=result["number"])
 
@@ -148,12 +169,17 @@ class ServiceNowClient:
 
 
 def client_from_settings() -> ServiceNowClient:
-    """A client configured from SERVICENOW_URL / SERVICENOW_USERNAME / SERVICENOW_PASSWORD."""
+    """A client configured from SERVICENOW_URL / SERVICENOW_USERNAME / SERVICENOW_PASSWORD.
+
+    TICKETING_ASSIGNED_TO, the service account, gets no location when it is the caller.
+    """
     from django.conf import settings
 
+    service_account = getattr(settings, "TICKETING_ASSIGNED_TO", None)
     return ServiceNowClient(
         settings.SERVICENOW_URL,
         settings.SERVICENOW_USERNAME,
         settings.SERVICENOW_PASSWORD,
         timeout=getattr(settings, "SERVICENOW_TIMEOUT", DEFAULT_TIMEOUT),
+        no_location_for=[service_account] if service_account else [],
     )

@@ -212,6 +212,9 @@ place and files nothing.
 - **Caller** (`caller_id`): the project's PI, on every ticket about an allocation or a project.
   Tufts calls this field the Affected Client. The exceptions are admin-only failure tickets, whose
   caller is the approving admin, and HPC account tickets, which have no project and have the user.
+- **Location** ("Building/Location"): the caller's, copied from their ServiceNow user record when the
+  ticket is filed (both are `cmn_location` references). Left off when the caller has none, when the
+  lookup fails, and when the caller is the service account.
 - **Without a known requestor** (outside a web request) the PI stands in as contact person too.
 - **Watch list:** the project's PI and its Managers, less the contact person.
   Managers count only while Active with notifications enabled, the same filter ColdFront's own
@@ -221,6 +224,9 @@ place and files nothing.
   `email` when someone else (in practice an admin) files on their behalf. Membership is tested
   directly, because ColdFront's `project.has_perm()` is true for every superuser. It's always sent:
   left unset, ServiceNow records `phone`.
+- **Type** (`u_incident_type`): `Incident` on the failure tickets, `Request` on everything else.
+- **Priority:** P4 on every ticket, sent as `priority` `4` with `impact` `3` and `urgency` `2`, since
+  ServiceNow works priority out from impact and urgency.
 - **Assignee:** request tickets open unassigned, waiting in the assignment group's queue. A ticket
   someone has picked up keeps its assignee when ColdFront resolves it, except an admin's own request,
   which goes to the approving admin. Otherwise the assignee is the admin responsible: whoever
@@ -282,11 +288,12 @@ it, so the tasks treat it as their own: the create task finds it and files nothi
 task resolves it with the customer message.
 
 If the plugin had already opened its own incident for the request, that one is marked as a
-duplicate of the linked one: the plugin sets `u_duplicate_of` and nothing else (no state, assignee
-or notes), and ServiceNow's own duplicate process takes it from there. Linking is refused for an
-incident linked to something else, or one already resolved. A link can be undone until the ticket
-is resolved: unlinking clears the `correlation_id` (with an internal work note) and forgets the
-record, so the request can be linked again, or the plugin files its own when it resolves.
+duplicate of the linked one: the plugin sets `u_duplicate_of`, and `parent` to the linked incident,
+and nothing else (no state, assignee or notes), and ServiceNow's own duplicate process takes it from
+there. Linking is refused for an incident linked to something else, or one already resolved. A
+link can be undone until the ticket is resolved: unlinking clears the `correlation_id` (with an
+internal work note) and forgets the record, so the request can be linked again, or the plugin files
+its own when it resolves.
 
 ## ServiceNow notes
 

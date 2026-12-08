@@ -9,8 +9,8 @@ customer message, leaving its caller and watch list alone.
 
 If ColdFront already opened an incident for the request (the customer also submitted it in
 ColdFront, so allocation_new filed one), that one is marked as a duplicate of the linked incident:
-ColdFront sets u_duplicate_of and nothing else, and ServiceNow's own duplicate process takes it from
-there. Its correlation_id is cleared first, so two incidents never share one.
+ColdFront sets u_duplicate_of, and parent to the linked incident, and nothing else; ServiceNow's own
+duplicate process takes it from there. Its correlation_id is cleared first, so two incidents never share one.
 
 A link can be undone (unlink_ticket) until the ticket is resolved.
 
@@ -152,8 +152,12 @@ def link_ticket(number, target: LinkTarget, linked_by) -> Linked:
             )
         # Clear its correlation_id first: if setting ours then fails, nothing shares one, and
         # linking again just sets it. u_duplicate_of hands it to ServiceNow's own duplicate process,
-        # so ColdFront sets nothing else: no state, assignee or notes.
-        client.update_incident(ours.sys_id, {"correlation_id": "", "u_duplicate_of": incident.sys_id})
+        # and parent makes it a child of the adopted incident, so each shows on the other's page;
+        # ColdFront sets nothing else: no state, assignee or notes. parent is given by number and
+        # resolved like any reference.
+        client.update_incident(
+            ours.sys_id, {"correlation_id": "", "u_duplicate_of": incident.sys_id, "parent": incident.number}
+        )
         duplicate = ours
         logger.info("Marked %s as a duplicate of %s (%s)", ours.number, number, target.correlation_id)
 

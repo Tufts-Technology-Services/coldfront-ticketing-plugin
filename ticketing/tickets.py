@@ -27,6 +27,14 @@ CLOSE_CODE_SOLVED_REMOTELY = "Solved Remotely (Permanently)"
 CONTACT_TYPE_SELF_SERVICE = "self-service"
 CONTACT_TYPE_EMAIL = "email"
 CONTACT_TYPE_MONITORING = "monitoring"
+# u_incident_type: Request for what someone asked for, Incident for something that broke.
+INCIDENT_TYPE_REQUEST = "Request"
+INCIDENT_TYPE_INCIDENT = "Incident"
+# Every ticket is P4 - Medium. The instance works priority out from impact and urgency, so the three
+# are sent together: impact 3 is "My work can continue", urgency 2 is "2 - Medium".
+PRIORITY_MEDIUM = "4"
+IMPACT_WORK_CAN_CONTINUE = "3"
+URGENCY_MEDIUM = "2"
 # u_action choice values: a new thing set up, or a change to an existing one.
 U_ACTION_ACTIVATE = "Activate/Setup/Install"
 U_ACTION_MOVE_ADD_CHANGE = "Move/Add/Change"
@@ -65,6 +73,7 @@ class ServiceNowIncident:
     Choice fields are sent verbatim, so they must be stored values, not UI labels. Verified against
     the dev instance's field metadata (/api/now/ui/meta/incident): the string defaults below
     (u_incident_type, category, subcategory, u_action) are valid values identical to their labels;
+    priority, impact and urgency store integers whose labels differ (priority 4 is "P4 - Medium");
     subcategory "Research Systems" is only valid under category "Research". state stores integers
     (1 New, 2 Active, 8 Pending Request, 6 Resolved, 7 Closed, ...). close_code values differ from
     their labels -- e.g. "Solved Remotely (Permanently)" is labelled "Solved Remotely" -- and the
@@ -74,10 +83,10 @@ class ServiceNowIncident:
     that possible despite required fields being interleaved with defaulted ones.
     """
 
-    u_incident_type: str = "Request"
+    u_incident_type: str = INCIDENT_TYPE_REQUEST
     u_contact_person: str
     caller_id: str
-    # "Source" in the UI. The email intake took this as `source`, which is not an incident column
+    # "Channel" in the UI. The email intake took this as `source`, which is not an incident column
     # (confirmed on the dev instance) -- the Table API would silently drop it. Unset lets ServiceNow apply
     # its default; emailed tickets carry "email".
     contact_type: str | None = None
@@ -92,6 +101,9 @@ class ServiceNowIncident:
     parent: str | None = None
     watch_list: list[str] | None = None
     u_action: str = U_ACTION_ACTIVATE
+    priority: str = PRIORITY_MEDIUM
+    impact: str = IMPACT_WORK_CAN_CONTINUE
+    urgency: str = URGENCY_MEDIUM
     state: str | None = None
     close_code: str | None = None
     close_notes: str | None = None

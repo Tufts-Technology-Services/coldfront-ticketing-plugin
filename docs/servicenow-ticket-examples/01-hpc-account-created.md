@@ -12,9 +12,10 @@ already resolved, and ServiceNow emails the user the welcome.
 | Field | Value |
 |---|---|
 | Short description | HPC Account Creation \| /cluster/home/jdoe01 |
+| Type | Request |
 | Caller (not emailed) | jdoe01 |
 | Contact person (emailed) | jdoe01 |
-| Source (contact_type) | self-service |
+| Channel (contact_type) | self-service |
 | Business service | High Performance Computing (HPC) |
 | Action | Activate/Setup/Install |
 | Category | Research |
@@ -79,6 +80,9 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "assigned_to": "<sys_id of svc_rcrm>",
   "assignment_group": "<sys_id of TTS Research Technology>",
   "u_action": "Activate/Setup/Install",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "state": "6",
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Cluster account created!",

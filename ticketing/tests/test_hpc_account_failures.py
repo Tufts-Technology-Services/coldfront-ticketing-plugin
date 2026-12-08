@@ -32,6 +32,7 @@ def test_a_failure_files_an_admin_only_child_of_the_account_ticket(requestor, sn
     assert ticket["assigned_to"] is None  # waits in the group queue
     assert ticket["comments"] is None  # nothing customer-visible
     assert ticket["contact_type"] == "monitoring"
+    assert ticket["u_incident_type"] == "Incident"
     assert ticket["short_description"] == "HPC Account Setup Failed | jdoe01"
     context = rendered.context("ticketing/hpc_account_failure.txt")
     expected = ("pyinfra could not reach the filesystem host", request.number)

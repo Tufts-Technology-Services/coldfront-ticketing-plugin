@@ -15,10 +15,11 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Field | Value |
 |---|---|
 | Short description | Tier 1 HPC: Quota Change Request \| 20 TB \| smithlab |
+| Type | Request |
 | Caller (not emailed) | asmith02 |
 | Contact person (emailed) | bjones03 |
 | Watch list (emailed) | asmith02 |
-| Source (contact_type) | self-service |
+| Channel (contact_type) | self-service |
 | Business service | Research Data Storage |
 | Action | Move/Add/Change |
 | Category | Research |
@@ -69,6 +70,9 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "assignment_group": "<sys_id of TTS Research Technology>",
   "watch_list": "<sys_id of asmith02>",
   "u_action": "Move/Add/Change",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "description": "Allocation change requested in RCRM.\n\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nRequested by: Bea Jones (bjones03)\nResource:     Tier 1 HPC\nPath:         /cluster/tufts/smithlab\n\nRequested changes:\n- Storage Quota (TB): 10 -> 20\n\nReason for change:\nNew imaging instrument doubles our data rate this year.\n\nReview in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
   "correlation_id": "coldfront:allocation-change:1"
 }

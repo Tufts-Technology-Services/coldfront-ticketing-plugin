@@ -8,8 +8,8 @@ with the usual customer message, instead of filing its own. Nothing is emailed w
 
 Here the PI had also submitted the request in RCRM, so ColdFront had already opened its own
 incident (INC0000001) for it. ColdFront marks that one as a duplicate of the customer's
-(INC0000002), setting `u_duplicate_of` and nothing else, and ServiceNow's own duplicate process
-takes it from there. ColdFront never sets the Closed state. When ColdFront hadn't opened one, such
+(INC0000002), setting `u_duplicate_of`, and `parent` to the customer's, and nothing else, and
+ServiceNow's own duplicate process takes it from there. ColdFront never sets the Closed state. When ColdFront hadn't opened one, such
 as for a request an admin submitted, linking is the second step alone.
 
 <!-- Generated below this line by ticketing/tests/test_ticket_examples.py. To refresh: UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py -->
@@ -18,6 +18,7 @@ as for a request an admin submitted, linking is the second step alone.
 
 | Field | Value |
 |---|---|
+| Parent incident | INC0000002 |
 | Duplicate of | INC0000002 |
 
 <details>
@@ -31,7 +32,8 @@ PATCH /api/now/v1/table/incident/<sys_id of INC0000001>?sysparm_fields=sys_id&sy
 ```json
 {
   "correlation_id": "",
-  "u_duplicate_of": "<sys_id of INC0000002>"
+  "u_duplicate_of": "<sys_id of INC0000002>",
+  "parent": "<sys_id of INC0000002>"
 }
 ```
 
