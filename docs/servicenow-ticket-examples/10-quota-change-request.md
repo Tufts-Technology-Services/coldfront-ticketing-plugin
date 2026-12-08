@@ -27,7 +27,7 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Assignment group | TTS Research Technology |
 | State | New (1) |
 
-**Description (internal, not emailed)**
+**Description (not emailed by itself, but ends every email the contact person and watch list get)**
 
 ```text
 Allocation change requested in RCRM.
@@ -44,7 +44,7 @@ Requested changes:
 Reason for change:
 New imaging instrument doubles our data rate this year.
 
-Review in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/
+View in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/
 ```
 
 Nothing customer-visible: no one is emailed.
@@ -73,7 +73,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "priority": "4",
   "impact": "3",
   "urgency": "2",
-  "description": "Allocation change requested in RCRM.\n\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nRequested by: Bea Jones (bjones03)\nResource:     Tier 1 HPC\nPath:         /cluster/tufts/smithlab\n\nRequested changes:\n- Storage Quota (TB): 10 -> 20\n\nReason for change:\nNew imaging instrument doubles our data rate this year.\n\nReview in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
+  "description": "Allocation change requested in RCRM.\n\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nRequested by: Bea Jones (bjones03)\nResource:     Tier 1 HPC\nPath:         /cluster/tufts/smithlab\n\nRequested changes:\n- Storage Quota (TB): 10 -> 20\n\nReason for change:\nNew imaging instrument doubles our data rate this year.\n\nView in RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
   "correlation_id": "coldfront:allocation-change:1"
 }
 ```

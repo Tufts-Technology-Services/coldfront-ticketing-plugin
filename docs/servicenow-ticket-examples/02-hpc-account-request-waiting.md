@@ -27,7 +27,7 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Assignment group | TTS Research Technology |
 | State | New (1) |
 
-**Description (internal, not emailed)**
+**Description (not emailed by itself, but ends every email the contact person and watch list get)**
 
 ```text
 HPC account requested in RCRM for Jordan Doe (jdoe01).

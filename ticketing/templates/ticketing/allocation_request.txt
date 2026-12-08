@@ -5,4 +5,4 @@
 Reason for request:
 {{ allocation.justification }}
 
-Review in {{ site_name }}: {{ url }}{% endautoescape %}
+View in {{ site_name }}: {{ url }}{% endautoescape %}

@@ -253,7 +253,7 @@ the link form), whose requests open no ticket, and who is left out of project no
   justification, with a link back to ColdFront.
 - **Roles are named as Tufts names them:** ticket text says "Owner" for ColdFront's PI and
   "Approver" for its Manager role, never "PI" or "Manager".
-- **The site's name** in ticket text ("Review in RCRM: ...") is `TICKETING_SITE_NAME`, default
+- **The site's name** in ticket text ("View in RCRM: ...") is `TICKETING_SITE_NAME`, default
   "ColdFront", given to every template as `site_name`. Site-specific prose that names the site on
   purpose, like Tufts' RCRM paragraph (`partials/rcrm.txt`), is changed by overriding the template.
 - **Customer messages** are chosen by resource: the first of `<folder>/<resource name>.txt`,

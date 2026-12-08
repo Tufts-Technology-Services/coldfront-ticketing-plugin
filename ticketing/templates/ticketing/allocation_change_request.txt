@@ -14,4 +14,4 @@ Requested changes:
 Reason for change:
 {{ change.justification }}
 
-Review in {{ site_name }}: {{ url }}{% endautoescape %}
+View in {{ site_name }}: {{ url }}{% endautoescape %}

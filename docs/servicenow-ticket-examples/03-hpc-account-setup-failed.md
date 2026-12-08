@@ -28,7 +28,7 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Parent incident | INC0000001 |
 | State | New (1) |
 
-**Description (internal, not emailed)**
+**Description (not emailed by itself, but ends every email the contact person and watch list get)**
 
 ```text
 Setting up an HPC account failed in RCRM. The user hasn't been told.
