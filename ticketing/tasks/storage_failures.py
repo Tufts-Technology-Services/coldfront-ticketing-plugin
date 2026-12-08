@@ -27,6 +27,7 @@ from ticketing.text import render_ticket_text
 from ticketing.tickets import (
     CONTACT_TYPE_MONITORING,
     DONE_STATES,
+    INCIDENT_TYPE_INCIDENT,
     STATE_ACTIVE,
     STATE_CLOSED,
     STATE_RESOLVED,
@@ -95,6 +96,7 @@ def file_storage_failure_ticket(
     }
     payload = ServiceNowIncident(
         u_contact_person=person,
+        u_incident_type=INCIDENT_TYPE_INCIDENT,
         caller_id=person,
         contact_type=CONTACT_TYPE_MONITORING,
         short_description=clean_short_description(f"{label}: Storage Job Failed | {allocation.project.title}"),

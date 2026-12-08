@@ -16,9 +16,10 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Field | Value |
 |---|---|
 | Short description | HPC Account Request |
+| Type | Request |
 | Caller (not emailed) | jdoe01 |
 | Contact person (emailed) | jdoe01 |
-| Source (contact_type) | self-service |
+| Channel (contact_type) | self-service |
 | Business service | High Performance Computing (HPC) |
 | Action | Activate/Setup/Install |
 | Category | Research |
@@ -62,6 +63,9 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "short_description": "HPC Account Request",
   "assignment_group": "<sys_id of TTS Research Technology>",
   "u_action": "Activate/Setup/Install",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "description": "Hello,\n\nWe have received your request for an HPC account. Setting up a new account takes some time, so\nthere will be a wait before you can use it. You will receive a follow-up message once your account\nhas been provisioned.\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology",
   "correlation_id": "coldfront:hpc-account:jdoe01",
   "comments": "Hello,\n\nWe have received your request for an HPC account. Setting up a new account takes some time, so\nthere will be a wait before you can use it. You will receive a follow-up message once your account\nhas been provisioned.\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"

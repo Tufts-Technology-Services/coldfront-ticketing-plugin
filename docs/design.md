@@ -221,6 +221,9 @@ place and files nothing.
   `email` when someone else (in practice an admin) files on their behalf. Membership is tested
   directly, because ColdFront's `project.has_perm()` is true for every superuser. It's always sent:
   left unset, ServiceNow records `phone`.
+- **Type** (`u_incident_type`): `Incident` on the failure tickets, `Request` on everything else.
+- **Priority:** P4 on every ticket, sent as `priority` `4` with `impact` `3` and `urgency` `2`, since
+  ServiceNow works priority out from impact and urgency.
 - **Assignee:** request tickets open unassigned, waiting in the assignment group's queue. A ticket
   someone has picked up keeps its assignee when ColdFront resolves it, except an admin's own request,
   which goes to the approving admin. Otherwise the assignee is the admin responsible: whoever

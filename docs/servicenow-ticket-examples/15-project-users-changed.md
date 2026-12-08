@@ -14,10 +14,11 @@ person, and the PI and other Approvers are watch-listed. Here an Approver made t
 | Field | Value |
 |---|---|
 | Short description | Project Users Changed \| Smith Lab |
+| Type | Request |
 | Caller (not emailed) | asmith02 |
 | Contact person (emailed) | bjones03 |
 | Watch list (emailed) | asmith02 |
-| Source (contact_type) | self-service |
+| Channel (contact_type) | self-service |
 | Business service | Research Data Storage |
 | Action | Move/Add/Change |
 | Category | Research |
@@ -66,10 +67,13 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "assignment_group": "<sys_id of TTS Research Technology>",
   "watch_list": "<sys_id of asmith02>",
   "u_action": "Move/Add/Change",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "state": "6",
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Project users updated.",
-  "correlation_id": "coldfront:project-users:1:2026-12-02",
+  "correlation_id": "coldfront:project-users:1:2026-12-08",
   "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's\nresources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
 }
 ```

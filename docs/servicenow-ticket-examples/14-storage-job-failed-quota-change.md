@@ -15,9 +15,10 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Field | Value |
 |---|---|
 | Short description | Tier 1 RStore: Storage Job Failed \| Smith Lab |
+| Type | Incident |
 | Caller (not emailed) | privera04 |
 | Contact person (emailed) | privera04 |
-| Source (contact_type) | monitoring |
+| Channel (contact_type) | monitoring |
 | Business service | Research Data Storage |
 | Action | Move/Add/Change |
 | Category | Research |
@@ -58,7 +59,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
 
 ```json
 {
-  "u_incident_type": "Request",
+  "u_incident_type": "Incident",
   "u_contact_person": "<sys_id of privera04>",
   "caller_id": "<sys_id of privera04>",
   "contact_type": "monitoring",
@@ -69,6 +70,9 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "assignment_group": "<sys_id of TTS Research Technology>",
   "parent": "<sys_id of INC0000001>",
   "u_action": "Move/Add/Change",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "description": "A storage job failed after approval in RCRM. The customer hasn't been told.\n\nJob:          Quota change\nState:        failed: quota below current usage\nProject:      Smith Lab\nOwner:        Alex Smith (asmith02)\nResource:     Tier 1 RStore\nPath:         smb://rstore.it.tufts.edu/smithlab$\nQuota:        8 TB\nApproved by:  privera04\nRequest:      INC0000001\n\nWhen the job succeeds, RCRM resolves the request's ticket and this one.\n\nIn RCRM: https://rcrm.it.tufts.edu/allocation/change-request/1/\n",
   "correlation_id": "coldfront:allocation-change:1:storage-failed"
 }

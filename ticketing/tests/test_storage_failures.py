@@ -60,6 +60,7 @@ def test_a_failed_share_files_an_admin_only_child_of_the_request(pi, requestor, 
     assert ticket["assigned_to"] is None  # waits in the group queue
     assert ticket["comments"] is None  # nothing customer-visible
     assert ticket["contact_type"] == "monitoring"
+    assert ticket["u_incident_type"] == "Incident"  # something broke; the request was a Request
     assert ticket["u_action"] == "Activate/Setup/Install"  # as for the request: a new share
     assert ticket["short_description"].startswith("Research Storage: Storage Job Failed | ")
     context = rendered.context("ticketing/storage_failure.txt")

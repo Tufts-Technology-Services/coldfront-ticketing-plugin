@@ -53,13 +53,14 @@ RESOURCE_TEMPLATE_ALIASES = {
 STATE_NEW = "1"  # ServiceNow's own default; the plugin never sends it
 STATE_LABELS = {STATE_NEW: "New", STATE_ACTIVE: "Active", STATE_RESOLVED: "Resolved", STATE_CLOSED: "Closed"}
 # The fields a page's table shows, in order, and what it calls them. The text fields get blocks of
-# their own; u_incident_type and correlation_id are the same on every ticket, so they're left out.
+# their own; priority (with impact and urgency) and correlation_id are the same on every ticket, so they're left out.
 FIELD_LABELS = {
     "short_description": "Short description",
+    "u_incident_type": "Type",
     "caller_id": "Caller (not emailed)",
     "u_contact_person": "Contact person (emailed)",
     "watch_list": "Watch list (emailed)",
-    "contact_type": "Source (contact_type)",
+    "contact_type": "Channel (contact_type)",
     "u_business_service": "Business service",
     "u_action": "Action",
     "category": "Category",

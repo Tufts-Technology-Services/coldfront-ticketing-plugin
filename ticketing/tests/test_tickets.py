@@ -83,6 +83,18 @@ def test_non_reference_fields_pass_through():
     assert payload["short_description"] == "New allocation request"
 
 
+def test_every_ticket_is_p4_medium():
+    payload = to_payload(make(), fake_resolve)
+
+    # the instance works priority out from impact and urgency, so all three go together
+    assert (payload["priority"], payload["impact"], payload["urgency"]) == ("4", "3", "2")
+
+
+def test_a_ticket_is_a_request_unless_told_otherwise():
+    assert to_payload(make(), fake_resolve)["u_incident_type"] == "Request"
+    assert to_payload(make(u_incident_type="Incident"), fake_resolve)["u_incident_type"] == "Incident"
+
+
 def test_unset_fields_are_omitted_not_sent_as_null():
     payload = to_payload(make(), fake_resolve)
 

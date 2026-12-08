@@ -16,9 +16,10 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Field | Value |
 |---|---|
 | Short description | HPC Account Setup Failed \| jdoe01 |
+| Type | Incident |
 | Caller (not emailed) | svc_rcrm (`TICKETING_ASSIGNED_TO`) |
 | Contact person (emailed) | svc_rcrm (`TICKETING_ASSIGNED_TO`) |
-| Source (contact_type) | monitoring |
+| Channel (contact_type) | monitoring |
 | Business service | High Performance Computing (HPC) |
 | Action | Activate/Setup/Install |
 | Category | Research |
@@ -52,7 +53,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
 
 ```json
 {
-  "u_incident_type": "Request",
+  "u_incident_type": "Incident",
   "u_contact_person": "<sys_id of svc_rcrm>",
   "caller_id": "<sys_id of svc_rcrm>",
   "contact_type": "monitoring",
@@ -63,6 +64,9 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "assignment_group": "<sys_id of TTS Research Technology>",
   "parent": "<sys_id of INC0000001>",
   "u_action": "Activate/Setup/Install",
+  "priority": "4",
+  "impact": "3",
+  "urgency": "2",
   "description": "Setting up an HPC account failed in RCRM. The user hasn't been told.\n\nUser:     Jordan Doe (jdoe01)\nEmail:    jordan.doe@tufts.edu\nReason:   Could not create home directory /cluster/home/jdoe01: permission denied\nRequest:  INC0000001\n\nWhen setting it up succeeds, RCRM welcomes the user and resolves this ticket.\n",
   "correlation_id": "coldfront:hpc-account:jdoe01:failed"
 }
