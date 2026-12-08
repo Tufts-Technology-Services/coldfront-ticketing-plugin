@@ -88,7 +88,7 @@ def rendered_text(template_name, missing_variables_show):
 
 def test_the_sweep_found_the_templates():
     assert "ticketing/allocation_request.txt" in TICKET_TEMPLATES
-    assert "ticketing/partials/footer.txt" in TICKET_TEMPLATES
+    assert "ticketing/partials/rcrm.txt" in TICKET_TEMPLATES
 
 
 def test_renders_cleanly(rendered_text):

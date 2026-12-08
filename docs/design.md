@@ -248,9 +248,13 @@ the link form), whose requests open no ticket, and who is left out of project no
 
 ## What tickets say
 
-- **Admin-facing request descriptions** (`allocation_request.txt`, `allocation_change_request.txt`)
+- **Request descriptions** (`allocation_request.txt`, `allocation_change_request.txt`)
   summarise the request: project, owner (the PI), requester, resource, attributes and the
-  justification, with a link back to ColdFront.
+  justification, with a link back to ColdFront. Admins work from them, and customers see them too:
+  every email ServiceNow sends the contact person and watch list ends with the description.
+- **Customer messages end at "Thank you,"** with no signature of ours. ServiceNow appends its own
+  to every customer email: a signature (on resolved tickets, the assignee's name first), the
+  group's contact details and a footer. A signature in the template would come out twice.
 - **Roles are named as Tufts names them:** ticket text says "Owner" for ColdFront's PI and
   "Approver" for its Manager role, never "PI" or "Manager".
 - **The site's name** in ticket text ("View in RCRM: ...") is `TICKETING_SITE_NAME`, default

@@ -5,6 +5,4 @@ resources is being updated to match.
 
 To see who is on the project, visit: {{ url }}
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}

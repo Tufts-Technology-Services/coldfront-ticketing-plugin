@@ -40,10 +40,6 @@ resources is being updated to match.
 To see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/
 
 Thank you,
-
-Tufts Technology Services (TTS)
-Research Technology (RT)
-it.tufts.edu/research-technology
 ```
 
 <details>
@@ -74,7 +70,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Project users updated.",
   "correlation_id": "coldfront:project-users:1:2026-12-08",
-  "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's\nresources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
+  "comments": "Hello,\n\nThe users on your project \"Smith Lab\" in RCRM have changed. Access to the project's\nresources is being updated to match.\n\nTo see who is on the project, visit: https://rcrm.it.tufts.edu/project/1/\n\nThank you,"
 }
 ```
 

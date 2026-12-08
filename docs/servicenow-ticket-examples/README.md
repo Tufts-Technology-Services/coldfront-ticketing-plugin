@@ -22,6 +22,7 @@ pages show them as `<sys_id of asmith02>` and the like, and an incident by its n
 - **Additional comments** are customer-visible. ServiceNow emails them to the contact person and
   everyone on the watch list. It doesn't email the caller, so anyone who must hear is the contact
   person or a watcher. A comment sent with a new incident isn't emailed; one posted afterwards is.
+  The messages end at "Thank you,": ServiceNow appends a signature and footer to the email.
 - The **description** isn't emailed by itself, but every email ServiceNow sends the contact person
   and watch list ends with it, so it's written to be read by them too.
 - The **caller** (Affected Client) is the project's PI on every allocation and project ticket,

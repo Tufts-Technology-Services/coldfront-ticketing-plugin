@@ -4,6 +4,4 @@ We have received your request for an HPC account. Setting up a new account takes
 there will be a wait before you can use it. You will receive a follow-up message once your account
 has been provisioned.
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}

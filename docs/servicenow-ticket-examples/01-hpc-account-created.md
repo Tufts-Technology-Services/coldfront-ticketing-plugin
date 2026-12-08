@@ -53,10 +53,6 @@ The contents are comprised of the following information: login, file transfer, j
 HPC User Guide (https://go.tufts.edu/cluster)
 
 Thank you,
-
-Tufts Technology Services (TTS)
-Research Technology (RT)
-it.tufts.edu/research-technology
 ```
 
 <details>
@@ -87,7 +83,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "Cluster account created!",
   "correlation_id": "coldfront:hpc-account:jdoe01",
-  "comments": "Hello,\n\nWELCOME\nto the Tufts HPC cluster provided by Tufts Technology Services.\nPlease go to the link below to review IMPORTANT information on:\nCluster Access, User Guides, Storage, and User Support.\nhttps://go.tufts.edu/cluster\n \nTufts Network -- 2FA\n2FA via DUO is required before you can utilize the Tufts HPC Cluster when work on Tufts network.\nDetails about 2FA on Tufts HPC cluster can be found at:\nhttps://tufts.app.box.com/file/835895377130?v=2FAonTuftsHPC\nIf assistance is needed with Tufts 2FA, please contact TTS Service Desk at 617-627-3376.\n \nOutside Tufts Network -- VPN\nTufts VPN (https://access.tufts.edu/vpn) is required before you can utilize the Tufts HPC Cluster and OnDemand web interface when work outside Tufts network.\nIf assistance is needed with Tufts VPN, please contact TTS Service Desk at 617-627-3376.\n \nNew User Guides\nNew users of the Tufts HPC cluster should utilize the support documents within the links below.\nThe contents are comprised of the following information: login, file transfer, job submission, using applications/software, updated workshop information, etc.\nHPC User Guide (https://go.tufts.edu/cluster)\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
+  "comments": "Hello,\n\nWELCOME\nto the Tufts HPC cluster provided by Tufts Technology Services.\nPlease go to the link below to review IMPORTANT information on:\nCluster Access, User Guides, Storage, and User Support.\nhttps://go.tufts.edu/cluster\n \nTufts Network -- 2FA\n2FA via DUO is required before you can utilize the Tufts HPC Cluster when work on Tufts network.\nDetails about 2FA on Tufts HPC cluster can be found at:\nhttps://tufts.app.box.com/file/835895377130?v=2FAonTuftsHPC\nIf assistance is needed with Tufts 2FA, please contact TTS Service Desk at 617-627-3376.\n \nOutside Tufts Network -- VPN\nTufts VPN (https://access.tufts.edu/vpn) is required before you can utilize the Tufts HPC Cluster and OnDemand web interface when work outside Tufts network.\nIf assistance is needed with Tufts VPN, please contact TTS Service Desk at 617-627-3376.\n \nNew User Guides\nNew users of the Tufts HPC cluster should utilize the support documents within the links below.\nThe contents are comprised of the following information: login, file transfer, job submission, using applications/software, updated workshop information, etc.\nHPC User Guide (https://go.tufts.edu/cluster)\n\nThank you,"
 }
 ```
 

@@ -13,6 +13,4 @@ Tier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#acce
 
 {% endif %}Please visit the TTS Research Technology Guides (https://rtguides.it.tufts.edu/) or email TTS-Research@tufts.edu for additional support.
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}

@@ -7,6 +7,4 @@ The requested changes to your allocation on {{ resource.name }} for project {{ p
 {% endif %}
 {% include "ticketing/partials/allocation_link.txt" %}
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}

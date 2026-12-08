@@ -10,6 +10,4 @@ The {{ resource.name }} storage allocation for project "{{ project.title }}" has
 
 {% endif %}Please email TTS-Research@tufts.edu for additional support.
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}
