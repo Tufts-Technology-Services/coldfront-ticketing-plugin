@@ -88,7 +88,7 @@ def rendered_text(template_name, missing_variables_show):
 
 def test_the_sweep_found_the_templates():
     assert "ticketing/allocation_request.txt" in TICKET_TEMPLATES
-    assert "ticketing/partials/footer.txt" in TICKET_TEMPLATES
+    assert "ticketing/partials/rcrm.txt" in TICKET_TEMPLATES
 
 
 def test_renders_cleanly(rendered_text):
@@ -100,6 +100,24 @@ def test_renders_cleanly(rendered_text):
 def test_has_no_runs_of_blank_lines(rendered_text):
     """A tag on a line of its own leaves the line behind; two blank lines in a row is the usual sign."""
     assert "\n\n\n" not in rendered_text
+
+
+# Emails keep every line break as written (seen on production, 2026-12-08), so a paragraph must be
+# one line. A line that carries on from the one before starts in lower case (a link on a line of
+# its own doesn't count); a heading in capitals ("WELCOME" over "to the Tufts HPC cluster ...") is
+# the exception.
+CONTINUED_LINE = re.compile(r"^(?P<previous>.*[^\s].*)\n(?=[a-z])(?!https?://)", re.MULTILINE)
+
+
+def test_paragraphs_are_one_line(rendered_text):
+    wrapped = [m["previous"] for m in CONTINUED_LINE.finditer(rendered_text) if not m["previous"].isupper()]
+
+    assert wrapped == []
+
+
+def test_blank_lines_are_empty(rendered_text):
+    """A line holding only spaces didn't come out as a blank line in the email."""
+    assert [line for line in rendered_text.split("\n") if line and not line.strip()] == []
 
 
 def test_turns_autoescape_off(template_name):

@@ -116,9 +116,7 @@ def test_storage_quota_change_message(pi):
 
     assert update.short_description == "Research Storage: Quota Change | 20 TB | smithlab"  # the key, not the path
     assert rendered.main == "ticketing/allocation_update/storage.txt"
-    assert {partial_template("rcrm"), partial_template("charge_back"), partial_template("footer")} <= set(
-        rendered.names
-    )
+    assert {partial_template("rcrm"), partial_template("charge_back")} <= set(rendered.names)
     context = rendered.context("ticketing/allocation_update/storage.txt")
     assert (context["old_quota"], context["new_quota"]) == ("10 TB", "20 TB")
     assert context["path"] == "/cluster/tufts/lab"
@@ -804,9 +802,7 @@ def test_each_storage_tier_has_its_own_new_allocation_message(pi, resource_name,
         comments = describe_activation(allocation).comments
 
     assert rendered.main == f"ticketing/allocation_new/{template}.txt"
-    assert {partial_template("rcrm"), partial_template("charge_back"), partial_template("footer")} <= set(
-        rendered.names
-    )
+    assert {partial_template("rcrm"), partial_template("charge_back")} <= set(rendered.names)
     assert allocation.project.title in comments
     assert "/cluster/tufts/lab" in comments and "10 TB" in comments
 

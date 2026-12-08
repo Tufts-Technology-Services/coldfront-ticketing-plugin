@@ -117,7 +117,7 @@ TICKETING_ENABLE_SIGNALS = True
 # Assignee of resolved tickets no admin is responsible for (HPC accounts), or whose admin isn't known
 # (and, as caller of a ticket, the one user whose location isn't looked up)
 TICKETING_ASSIGNED_TO = "<service-account-utln>"
-# What ticket text calls this site ("Review in ColdFront: ..."); default "ColdFront".
+# What ticket text calls this site ("View in ColdFront: ..."); default "ColdFront".
 # TICKETING_SITE_NAME = "RCRM"
 # Tickets show attribute names like slurm_account_name as words ("Slurm account name"), writing
 # known terms their own way ("GPU", "FreeIPA"; see KNOWN_TERMS in ticketing/allocation_updates.py).

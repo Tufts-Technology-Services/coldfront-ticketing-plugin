@@ -8,6 +8,4 @@ Please review Tufts HPC Cluster New User Guide at https://go.tufts.edu/cluster f
 
 If you have additional class related questions, please contact your instructor.
 
-Thank you,
-
-{% include "ticketing/partials/footer.txt" %}{% endautoescape %}
+Thank you,{% endautoescape %}

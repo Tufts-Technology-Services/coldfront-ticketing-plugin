@@ -161,10 +161,11 @@ ticket does. Removed users get no notice of their own.
 be set up straight away, with the username. It's generic, so other workflows can send it too. Today's sender is the account signup plugin's
 `create_home`, and only when the user has no UID: the campus UID service had none for them and has
 just created one. It isn't sent when a UID exists but hasn't reached the cluster yet, so it goes out
-once per account. It queues `create_hpc_account_ticket`, which opens a ticket with a generic message
-to the user, as a customer-visible comment that ServiceNow emails them: their request has been
-received, there will be a wait, and they'll hear again once the account has been provisioned. The
-ticket waits unassigned in the group queue.
+once per account. It queues `create_hpc_account_ticket`, which opens a ticket with a one-line
+description saying whose account it is, then posts a generic message to the user as a
+customer-visible comment that ServiceNow emails them: their request has been received, there will
+be a wait, and they'll hear again once the account has been provisioned. The ticket waits unassigned
+in the group queue.
 
 Most users now get their UID when their ColdFront account is first created, before they sign up for
 HPC, so these tickets are uncommon.
@@ -206,7 +207,9 @@ place and files nothing.
 
 - **Who is emailed:** ServiceNow emails a customer-visible comment to the contact person and the
   watch list, **not the caller** (Tufts' "End User" incident notifications). So anyone who must
-  hear is one of those.
+  hear is one of those. A comment sent with the new incident isn't emailed, only one posted on it
+  afterwards, so a ticket that tells the customer something when it opens posts the comment as a
+  second request. Every customer email ends with the ticket's description.
 - **Contact person** (`u_contact_person`): the requestor, whoever submitted the request. On a
   notice for one person (an added project member), that person.
 - **Caller** (`caller_id`): the project's PI, on every ticket about an allocation or a project.
@@ -245,12 +248,18 @@ the link form), whose requests open no ticket, and who is left out of project no
 
 ## What tickets say
 
-- **Admin-facing request descriptions** (`allocation_request.txt`, `allocation_change_request.txt`)
+- **Request descriptions** (`allocation_request.txt`, `allocation_change_request.txt`)
   summarise the request: project, owner (the PI), requester, resource, attributes and the
-  justification, with a link back to ColdFront.
+  justification, with a link back to ColdFront. Admins work from them, and customers see them too:
+  every email ServiceNow sends the contact person and watch list ends with the description.
+- **Customer messages end at "Thank you,"** with no signature of ours. ServiceNow appends its own
+  to every customer email: a signature (on resolved tickets, the assignee's name first), the
+  group's contact details and a footer. A signature in the template would come out twice.
+- **One paragraph per line** in the templates. Emails keep every line break as written, so a
+  paragraph wrapped by hand breaks mid-sentence; blank lines must be empty, not hold a space.
 - **Roles are named as Tufts names them:** ticket text says "Owner" for ColdFront's PI and
   "Approver" for its Manager role, never "PI" or "Manager".
-- **The site's name** in ticket text ("Review in RCRM: ...") is `TICKETING_SITE_NAME`, default
+- **The site's name** in ticket text ("View in RCRM: ...") is `TICKETING_SITE_NAME`, default
   "ColdFront", given to every template as `site_name`. Site-specific prose that names the site on
   purpose, like Tufts' RCRM paragraph (`partials/rcrm.txt`), is changed by overriding the template.
 - **Customer messages** are chosen by resource: the first of `<folder>/<resource name>.txt`,

@@ -31,7 +31,7 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Assignment group | TTS Research Technology |
 | State | New (1) |
 
-**Description (internal, not emailed)**
+**Description (not emailed by itself, but ends every email the contact person and watch list get)**
 
 ```text
 New allocation requested in RCRM.
@@ -45,7 +45,7 @@ Storage Quota (TB): 10
 Reason for request:
 Sequencing data for the 2026-27 NIH R01 project.
 
-Review in RCRM: https://rcrm.it.tufts.edu/allocation/1/
+View in RCRM: https://rcrm.it.tufts.edu/allocation/1/
 ```
 
 Nothing customer-visible: no one is emailed.
@@ -74,7 +74,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "priority": "4",
   "impact": "3",
   "urgency": "2",
-  "description": "New allocation requested in RCRM.\n\nProject:            Smith Lab\nOwner:              Alex Smith (asmith02)\nRequested by:       Alex Smith (asmith02)\nResource:           Tier 1 HPC\nStorage Quota (TB): 10\n\nReason for request:\nSequencing data for the 2026-27 NIH R01 project.\n\nReview in RCRM: https://rcrm.it.tufts.edu/allocation/1/",
+  "description": "New allocation requested in RCRM.\n\nProject:            Smith Lab\nOwner:              Alex Smith (asmith02)\nRequested by:       Alex Smith (asmith02)\nResource:           Tier 1 HPC\nStorage Quota (TB): 10\n\nReason for request:\nSequencing data for the 2026-27 NIH R01 project.\n\nView in RCRM: https://rcrm.it.tufts.edu/allocation/1/",
   "correlation_id": "coldfront:allocation:1"
 }
 ```

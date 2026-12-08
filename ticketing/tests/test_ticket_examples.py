@@ -78,7 +78,7 @@ NO_ASSIGNEE = "no one"
 OPENED_NEW = "Opened with no state, so ServiceNow starts it New in the group's queue."
 OPENED_ACTIVE = "Opened with no state but an assignee, so ServiceNow starts it Active."
 NOTHING_EMAILED = "Nothing customer-visible: no one is emailed."
-DESCRIPTION = "**Description (internal, not emailed)**"
+DESCRIPTION = "**Description (not emailed by itself, but ends every email the contact person and watch list get)**"
 COMMENTS = "**Additional comments (customer-visible: ServiceNow emails the contact person and watch list)**"
 WORK_NOTE = "**Work note (internal, not emailed)**"
 
@@ -397,7 +397,7 @@ def hpc_account_created(snow, cast):
 
 @example_page("02-hpc-account-request-waiting.md")
 def hpc_account_request_waiting(snow, cast):
-    with snow.step("Opened"):
+    with snow.step("Opened", "Request message posted"):
         tasks.create_hpc_account_ticket("jdoe01")
     with snow.step("Resolved when the account is set up"):
         tasks.resolve_hpc_account_ticket("jdoe01", HOME)

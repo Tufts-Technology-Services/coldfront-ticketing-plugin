@@ -67,6 +67,9 @@ pytestmark = pytest.mark.django_db
 
 
 def test_a_requested_account_opens_an_incident_telling_the_user(requestor, fake_client):
+    requestor.first_name, requestor.last_name = "Jordan", "Doe"
+    requestor.save()
+
     with capture_templates() as rendered:
         incident = tasks.create_hpc_account_ticket("jdoe01")
 
@@ -77,10 +80,15 @@ def test_a_requested_account_opens_an_incident_telling_the_user(requestor, fake_
     assert ticket.state is None and ticket.assigned_to is None  # waits New in the group queue
     assert ticket.short_description == "HPC Account Request"
     assert ticket.correlation_id == "coldfront:hpc-account:jdoe01"
-    # a customer-visible comment, which ServiceNow emails to the contact person; the description matches
+    # every customer email ends with the description, so it's one line, not the message again
+    assert ticket.description == "HPC account requested in Example Portal for Jordan Doe (jdoe01)."
+    # ServiceNow emails a comment posted as an update, but not one in the create payload
+    assert ticket.comments is None
     assert rendered.main == "ticketing/hpc_account_request.txt"
-    assert ticket.comments
-    assert ticket.description == ticket.comments
+    [(sys_id, fields)] = fake_client.updated
+    assert sys_id == "i-1"
+    assert set(fields) == {"comments"}
+    assert "HPC account" in fields["comments"]
 
 
 def test_account_waiting_on_a_uid_rerun_returns_the_existing_incident(requestor, use_client):
@@ -90,6 +98,7 @@ def test_account_waiting_on_a_uid_rerun_returns_the_existing_incident(requestor,
     assert tasks.create_hpc_account_ticket("jdoe01") == existing
     assert client.looked_up == ["coldfront:hpc-account:jdoe01"]
     assert client.created == []
+    assert client.updated == []  # the message isn't posted again
 
 
 def test_account_created_resolves_the_waiting_incident_with_the_welcome(requestor, use_client):
