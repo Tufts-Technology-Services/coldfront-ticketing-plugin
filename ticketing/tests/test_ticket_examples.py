@@ -397,7 +397,7 @@ def hpc_account_created(snow, cast):
 
 @example_page("02-hpc-account-request-waiting.md")
 def hpc_account_request_waiting(snow, cast):
-    with snow.step("Opened"):
+    with snow.step("Opened", "Request message posted"):
         tasks.create_hpc_account_ticket("jdoe01")
     with snow.step("Resolved when the account is set up"):
         tasks.resolve_hpc_account_ticket("jdoe01", HOME)

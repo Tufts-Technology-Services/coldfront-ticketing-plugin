@@ -27,21 +27,13 @@ Opened with no state, so ServiceNow starts it New in the group's queue.
 | Assignment group | TTS Research Technology |
 | State | New (1) |
 
-**Description and additional comments (the same text; the comment is emailed to the contact person)**
+**Description (internal, not emailed)**
 
 ```text
-Hello,
-
-We have received your request for an HPC account. Setting up a new account takes some time, so
-there will be a wait before you can use it. You will receive a follow-up message once your account
-has been provisioned.
-
-Thank you,
-
-Tufts Technology Services (TTS)
-Research Technology (RT)
-it.tufts.edu/research-technology
+HPC account requested in RCRM for Jordan Doe (jdoe01).
 ```
+
+Nothing customer-visible: no one is emailed.
 
 <details>
 
@@ -66,8 +58,41 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "priority": "4",
   "impact": "3",
   "urgency": "2",
-  "description": "Hello,\n\nWe have received your request for an HPC account. Setting up a new account takes some time, so\nthere will be a wait before you can use it. You will receive a follow-up message once your account\nhas been provisioned.\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology",
-  "correlation_id": "coldfront:hpc-account:jdoe01",
+  "description": "HPC account requested in RCRM for Jordan Doe (jdoe01).",
+  "correlation_id": "coldfront:hpc-account:jdoe01"
+}
+```
+
+</details>
+
+### Request message posted
+
+**Additional comments (customer-visible: ServiceNow emails the contact person and watch list)**
+
+```text
+Hello,
+
+We have received your request for an HPC account. Setting up a new account takes some time, so
+there will be a wait before you can use it. You will receive a follow-up message once your account
+has been provisioned.
+
+Thank you,
+
+Tufts Technology Services (TTS)
+Research Technology (RT)
+it.tufts.edu/research-technology
+```
+
+<details>
+
+<summary>Table API request</summary>
+
+```http
+PATCH /api/now/v1/table/incident/<sys_id of INC0000001>?sysparm_fields=sys_id&sysparm_exclude_reference_link=true
+```
+
+```json
+{
   "comments": "Hello,\n\nWe have received your request for an HPC account. Setting up a new account takes some time, so\nthere will be a wait before you can use it. You will receive a follow-up message once your account\nhas been provisioned.\n\nThank you,\n\nTufts Technology Services (TTS)\nResearch Technology (RT)\nit.tufts.edu/research-technology"
 }
 ```

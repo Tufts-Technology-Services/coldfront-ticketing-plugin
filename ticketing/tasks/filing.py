@@ -122,7 +122,6 @@ def open_ticket(slot: TicketSlot, *, people, describe) -> IncidentRef:
         **people_fields,
         short_description=request.short_description,
         description=request.description,
-        comments=request.comments,
         u_business_service=request.business_service,
         u_action=request.u_action,
         # No assigned_to: the request waits in the assignment group's queue for an admin.
@@ -131,6 +130,12 @@ def open_ticket(slot: TicketSlot, *, people, describe) -> IncidentRef:
     incident = client.create_incident(payload)
     logger.info("Filed %s for %s", incident.number, slot.what)
     record_filed(incident, slot)
+    if request.comments:
+        # ServiceNow emails the customer a comment posted on an open incident, but not one sent in the
+        # create payload (seen on production, 2026-12-08), so the comment goes in its own update.
+        # Recorded first, so a failure here can't file a second incident; it raises, and the
+        # message isn't sent.
+        client.update_incident(incident.sys_id, {"comments": request.comments})
     return incident
 
 

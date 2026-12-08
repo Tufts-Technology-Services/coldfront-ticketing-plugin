@@ -161,10 +161,11 @@ ticket does. Removed users get no notice of their own.
 be set up straight away, with the username. It's generic, so other workflows can send it too. Today's sender is the account signup plugin's
 `create_home`, and only when the user has no UID: the campus UID service had none for them and has
 just created one. It isn't sent when a UID exists but hasn't reached the cluster yet, so it goes out
-once per account. It queues `create_hpc_account_ticket`, which opens a ticket with a generic message
-to the user, as a customer-visible comment that ServiceNow emails them: their request has been
-received, there will be a wait, and they'll hear again once the account has been provisioned. The
-ticket waits unassigned in the group queue.
+once per account. It queues `create_hpc_account_ticket`, which opens a ticket with a one-line
+description saying whose account it is, then posts a generic message to the user as a
+customer-visible comment that ServiceNow emails them: their request has been received, there will
+be a wait, and they'll hear again once the account has been provisioned. The ticket waits unassigned
+in the group queue.
 
 Most users now get their UID when their ColdFront account is first created, before they sign up for
 HPC, so these tickets are uncommon.
@@ -206,7 +207,9 @@ place and files nothing.
 
 - **Who is emailed:** ServiceNow emails a customer-visible comment to the contact person and the
   watch list, **not the caller** (Tufts' "End User" incident notifications). So anyone who must
-  hear is one of those.
+  hear is one of those. A comment sent with the new incident isn't emailed, only one posted on it
+  afterwards, so a ticket that tells the customer something when it opens posts the comment as a
+  second request. Every customer email ends with the ticket's description.
 - **Contact person** (`u_contact_person`): the requestor, whoever submitted the request. On a
   notice for one person (an added project member), that person.
 - **Caller** (`caller_id`): the project's PI, on every ticket about an allocation or a project.

@@ -183,8 +183,8 @@ class RequestDescription:
     description: str  # admin-facing summary of what was asked for
     business_service: str
     u_action: str  # as for AllocationUpdate
-    # customer-visible journal entry posted when the ticket opens; ServiceNow emails it to the contact
-    # person and the watch list
+    # customer-visible journal entry posted just after the ticket opens; ServiceNow emails it to the
+    # contact person and the watch list, followed by the description
     comments: str | None = None
 
 

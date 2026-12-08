@@ -14,6 +14,7 @@ from ticketing import client as servicenow
 from ticketing.allocation_updates import (
     AllocationUpdate,
     RequestDescription,
+    person_label,
 )
 from ticketing.client import IncidentRef
 from ticketing.slots import (
@@ -30,7 +31,7 @@ from ticketing.tasks.filing import (
     resolution_fields,
     resolve_or_file,
 )
-from ticketing.text import render_ticket_text
+from ticketing.text import render_ticket_text, site_name
 from ticketing.tickets import (
     CONTACT_TYPE_MONITORING,
     CONTACT_TYPE_SELF_SERVICE,
@@ -62,19 +63,19 @@ def create_hpc_account_ticket(username: str) -> IncidentRef:
 
     Tells the user, in a customer-visible comment that ServiceNow emails them, that their request has
     been received, that there will be a wait, and that they'll hear again once the account has been
-    provisioned. The description holds the same generic text. Opened unassigned with no state, so it
-    waits New in the group queue. resolve_hpc_account_ticket finds it by the shared correlation_id
+    provisioned. The description is one line saying whose account it is: every email the user gets
+    about the ticket ends with it. Opened unassigned with no state, so it waits New in the group
+    queue. resolve_hpc_account_ticket finds it by the shared correlation_id
     "coldfront:hpc-account:<utln>" once the account exists. Safe to re-run.
     """
     user = get_user_model().objects.get(username=username)
-    message = render_ticket_text("ticketing/hpc_account_request.txt", {"user": user})
     return open_ticket(
         hpc_account_slot(user),
         people=lambda: _hpc_account_people(user),
         describe=lambda requestor: RequestDescription(
             short_description="HPC Account Request",
-            description=message,
-            comments=message,
+            description=f"HPC account requested in {site_name()} for {person_label(user)}.",
+            comments=render_ticket_text("ticketing/hpc_account_request.txt", {"user": user}),
             business_service=DEFAULT_BUSINESS_SERVICE,
             u_action=U_ACTION_ACTIVATE,
         ),
