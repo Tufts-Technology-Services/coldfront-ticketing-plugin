@@ -288,11 +288,12 @@ it, so the tasks treat it as their own: the create task finds it and files nothi
 task resolves it with the customer message.
 
 If the plugin had already opened its own incident for the request, that one is marked as a
-duplicate of the linked one: the plugin sets `u_duplicate_of` and nothing else (no state, assignee
-or notes), and ServiceNow's own duplicate process takes it from there. Linking is refused for an
-incident linked to something else, or one already resolved. A link can be undone until the ticket
-is resolved: unlinking clears the `correlation_id` (with an internal work note) and forgets the
-record, so the request can be linked again, or the plugin files its own when it resolves.
+duplicate of the linked one: the plugin sets `u_duplicate_of`, and `parent` to the linked incident,
+and nothing else (no state, assignee or notes), and ServiceNow's own duplicate process takes it from
+there. Linking is refused for an incident linked to something else, or one already resolved. A
+link can be undone until the ticket is resolved: unlinking clears the `correlation_id` (with an
+internal work note) and forgets the record, so the request can be linked again, or the plugin files
+its own when it resolves.
 
 ## ServiceNow notes
 

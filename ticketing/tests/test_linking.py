@@ -158,7 +158,7 @@ def test_linking_adopts_the_incident(pi, admin, snow):
     assert ticket.kind == FiledTicket.Kind.ALLOCATION
 
 
-def test_coldfronts_own_incident_is_only_marked_as_a_duplicate(pi, admin, snow):
+def test_coldfronts_own_incident_is_only_marked_as_a_duplicate_and_child(pi, admin, snow):
     allocation, _ = make_storage_allocation(pi)
     ours = tasks.create_allocation_ticket(allocation.pk)
     theirs = snow.add()
@@ -168,7 +168,8 @@ def test_coldfronts_own_incident_is_only_marked_as_a_duplicate(pi, admin, snow):
     assert linked.duplicate == ours
     [marking] = [fields for sys_id, fields in snow.updates if sys_id == ours.sys_id]
     # ServiceNow's own duplicate process takes it from there: no state, assignee or notes from ColdFront.
-    assert marking == {"correlation_id": "", "u_duplicate_of": theirs["sys_id"]}
+    # parent is a reference given by number, which update_incident resolves.
+    assert marking == {"correlation_id": "", "u_duplicate_of": theirs["sys_id"], "parent": theirs["number"]}
     assert theirs["correlation_id"] == f"coldfront:allocation:{allocation.pk}"
     assert FiledTicket.objects.get().number == theirs["number"]  # the record now points at theirs
 

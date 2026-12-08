@@ -206,8 +206,8 @@ Ticketing admins can see them in two places:
   allocations' requests, grouped by allocation (Denied, Expired and Revoked allocations are left out
   there; their own pages still offer them). ColdFront then resolves that incident instead of
   filing its own. Any incident ColdFront had already opened for the request is marked as a
-  duplicate of it: ColdFront sets `u_duplicate_of` and nothing else, and ServiceNow's own duplicate
-  process takes it from there.
+  duplicate of it: ColdFront sets `u_duplicate_of`, and `parent` to the linked incident, and nothing
+  else; ServiceNow's own duplicate process takes it from there.
   The card shows for ticketing admins even with no tickets, for the form.
 
   Each row names what the ticket is for, such as "RStore allocation (New, 2026-10-14)", linked to
