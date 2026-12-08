@@ -212,6 +212,9 @@ place and files nothing.
 - **Caller** (`caller_id`): the project's PI, on every ticket about an allocation or a project.
   Tufts calls this field the Affected Client. The exceptions are admin-only failure tickets, whose
   caller is the approving admin, and HPC account tickets, which have no project and have the user.
+- **Location** ("Building/Location"): the caller's, copied from their ServiceNow user record when the
+  ticket is filed (both are `cmn_location` references). Left off when the caller has none, when the
+  lookup fails, and when the caller is the service account.
 - **Without a known requestor** (outside a web request) the PI stands in as contact person too.
 - **Watch list:** the project's PI and its Managers, less the contact person.
   Managers count only while Active with notifications enabled, the same filter ColdFront's own

@@ -1,10 +1,11 @@
 import json
+import logging
 
 import pytest
 import responses
 from responses import matchers
 
-from ticketing.client import IncidentRef, ServiceNowClient, ServiceNowError, UnknownReference
+from ticketing.client import IncidentRef, ServiceNowClient, ServiceNowError, UnknownReference, client_from_settings
 from ticketing.tickets import ServiceNowIncident
 
 BASE = "https://servicenow.example"
@@ -25,9 +26,38 @@ def api():
 def user_lookup(api, utln, sys_id):
     api.get(
         f"{TABLE}/sys_user",
-        match=[matchers.query_param_matcher({"sysparm_query": f"user_name={utln}"}, strict_match=False)],
+        match=[
+            matchers.query_param_matcher(
+                {"sysparm_query": f"user_name={utln}", "sysparm_fields": "sys_id"}, strict_match=False
+            )
+        ],
         json={"result": [{"sys_id": sys_id}]},
     )
+
+
+def location_lookup(api, utln, location, status=200):
+    """The user's sys_user.location: a cmn_location sys_id, or "" when they have none."""
+    return api.get(
+        f"{TABLE}/sys_user",
+        match=[
+            matchers.query_param_matcher(
+                {"sysparm_query": f"user_name={utln}", "sysparm_fields": "location"}, strict_match=False
+            )
+        ],
+        json={"result": [{"location": location}]},
+        status=status,
+    )
+
+
+def other_lookups(api):
+    """The non-person references every ticket() resolves."""
+    user_lookup(api, "svc_test", "u-svc")
+    api.get(f"{TABLE}/sys_user_group", json={"result": [{"sys_id": "g-rt"}]})
+    api.get(f"{TABLE}/cmdb_ci_service", json={"result": [{"sys_id": "s-hpc"}]})
+
+
+def incident_create(api):
+    return api.post(f"{TABLE}/incident", json={"result": {"sys_id": "i-1", "number": "INC0000001"}}, status=201)
 
 
 def ticket():
@@ -42,6 +72,7 @@ def ticket():
 
 def test_create_incident_resolves_references_and_returns_number(client, api):
     user_lookup(api, "jdoe01", "u-jdoe")
+    location_lookup(api, "jdoe01", "")
     user_lookup(api, "svc_test", "u-svc")
     api.get(f"{TABLE}/sys_user_group", json={"result": [{"sys_id": "g-rt"}]})
     api.get(f"{TABLE}/cmdb_ci_service", json={"result": [{"sys_id": "s-hpc"}]})
@@ -243,3 +274,63 @@ def test_the_table_primitives_refuse_the_closed_state_on_incidents(client, api, 
         getattr(client, write)(*args)
 
     assert len(api.calls) == 0
+
+
+def test_create_incident_sets_the_callers_location(client, api):
+    user_lookup(api, "jdoe01", "u-jdoe")
+    location_lookup(api, "jdoe01", "loc-200-boston")
+    other_lookups(api)
+    create = incident_create(api)
+
+    client.create_incident(ticket())
+
+    # sys_user.location and incident.location both point at cmn_location, so the sys_id carries over
+    assert json.loads(create.calls[0].request.body)["location"] == "loc-200-boston"
+
+
+def test_a_caller_without_a_location_leaves_it_off(client, api):
+    user_lookup(api, "jdoe01", "u-jdoe")
+    location_lookup(api, "jdoe01", "")
+    other_lookups(api)
+    create = incident_create(api)
+
+    client.create_incident(ticket())
+
+    assert "location" not in json.loads(create.calls[0].request.body)
+
+
+def test_a_failed_location_lookup_still_files_the_ticket(client, api, caplog):
+    user_lookup(api, "jdoe01", "u-jdoe")
+    location_lookup(api, "jdoe01", "", status=500)
+    other_lookups(api)
+    create = incident_create(api)
+
+    with caplog.at_level(logging.WARNING):
+        incident = client.create_incident(ticket())
+
+    assert incident.number == "INC0000001"
+    assert "location" not in json.loads(create.calls[0].request.body)
+    assert "jdoe01" in caplog.text
+
+
+def test_the_service_account_as_caller_gets_no_location(api):
+    client = ServiceNowClient(BASE, "svc_user", "secret", no_location_for=("svc_test",))
+    other_lookups(api)
+    create = incident_create(api)
+    service_ticket = ServiceNowIncident(
+        **{**ticket().__dict__, "caller_id": "svc_test", "u_contact_person": "svc_test"}
+    )
+
+    client.create_incident(service_ticket)
+
+    # no location lookup was registered, so making one would have failed the call
+    assert "location" not in json.loads(create.calls[0].request.body)
+
+
+def test_client_from_settings_skips_location_for_the_service_account(settings):
+    settings.SERVICENOW_URL = BASE
+    settings.SERVICENOW_USERNAME = "svc_user"
+    settings.SERVICENOW_PASSWORD = "secret"
+    settings.TICKETING_ASSIGNED_TO = "svc_test"
+
+    assert client_from_settings().no_location_for == frozenset({"svc_test"})
