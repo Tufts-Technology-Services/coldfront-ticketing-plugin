@@ -12,6 +12,7 @@ the request ticket that a page's resolve then resolves.
 """
 
 import ast
+import datetime
 import inspect
 import json
 import os
@@ -20,6 +21,7 @@ from pathlib import Path
 
 import pytest
 from django.db import transaction
+from django.utils import timezone
 
 from coldfront.core.test_helpers import factories as f
 from coldfront.core.utils import mail
@@ -378,6 +380,8 @@ HPC_PATH = "/cluster/tufts/smithlab"
 RSTORE_PATH = "smb://rstore.it.tufts.edu/smithlab$"
 RSTORE_WINDOWS_PATH = "\\\\rstore.it.tufts.edu\\smithlab$"
 
+EXAMPLE_DATE = datetime.date(2026, 12, 8)
+
 PAGES = {}
 
 
@@ -576,6 +580,8 @@ def tufts(settings, monkeypatch):
     settings.TICKETING_RESOURCE_TEMPLATE_ALIASES = RESOURCE_TEMPLATE_ALIASES
     # build_link reads the base URL coldfront bound at import, not the live setting.
     monkeypatch.setattr(mail, "CENTER_BASE_URL", BASE_URL)
+    # The project user notices put the date in their correlation_id; pinned, or the pages go stale daily.
+    monkeypatch.setattr(timezone, "localdate", lambda: EXAMPLE_DATE)
 
 
 def generate_example_page(filename, monkeypatch, in_request):
