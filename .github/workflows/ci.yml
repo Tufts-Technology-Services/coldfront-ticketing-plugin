@@ -38,6 +38,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      # python-ldap (from coldfront-utils' ad extra) is built from source on Linux, against these
+      - name: Install the libraries python-ldap builds against
+        run: sudo apt-get update && sudo apt-get install -y libldap2-dev libsasl2-dev
+
       - name: Install the project
         run: uv sync --locked --dev
 

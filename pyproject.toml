@@ -23,7 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "coldfront",
-    "coldfront_utils@git+https://github.com/Tufts-Technology-Services/coldfront-utils.git",
+    "coldfront_utils[ad]@git+https://github.com/Tufts-Technology-Services/coldfront-utils.git",
     "requests>=2.34.2",
 ]
 
