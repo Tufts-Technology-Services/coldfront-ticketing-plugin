@@ -44,6 +44,8 @@ CONTEXT = {
     "approver": "privera04",
     "parent": SimpleNamespace(number="INC0000001"),
     "url": "https://coldfront.example.edu/allocation/1/",
+    "no_hpc_account": True,
+    "site_url": "https://coldfront.example.edu",
     "allocation_url": "https://coldfront.example.edu/allocation/1/",
     "path": "/cluster/tufts/lab",
     "windows_path": r"\\rstore.example.edu\lab$",

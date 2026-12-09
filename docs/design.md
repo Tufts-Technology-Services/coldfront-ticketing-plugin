@@ -155,6 +155,14 @@ a re-run or a same-day re-add sends nothing more; each user's ticket is its own,
 race as the project notice's would. It has no `parent`: it stands on its own, as the HPC account
 ticket does. Removed users get no notice of their own.
 
+Someone without an HPC account is also told how to request one, with a link to the site. The
+task asks `coldfront_utils.util.hpc_access.has_hpc_access` (an LDAP search, set by
+`HPC_ACCESS_LDAP_FILTER`), and checks a signup page is installed by its URL name, `account-signup`, so this
+plugin doesn't import the signup plugin. The paragraph is left out for someone with an account, when it
+couldn't be checked (not knowing isn't the same as having no account), and when no signup page is
+installed. So this plugin needs coldfront-utils' `ad` extra, ColdFront's `LDAP_USER_SEARCH_*` settings and
+`HPC_ACCESS_LDAP_FILTER`; without the filter, nobody is told to request an account.
+
 ### HPC account tickets
 
 `hpc_account_requested` (`coldfront_utils.signals`) says an HPC account has been requested and can't

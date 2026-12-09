@@ -1,8 +1,12 @@
 {% autoescape off %}Hello,
 
-You have been added to the project "{{ project.title }}"{% if added_by %} by {{ added_by.get_full_name|default:added_by.username }}{% endif %}. Please reference the self-service guide below for storage access. NOTE: It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.
+You have been added to the project "{{ project.title }}"{% if added_by %} by {{ added_by.get_full_name|default:added_by.username }}{% endif %}. Please reference the self-service guide below for storage access. {% if no_hpc_account %}NOTES: Our systems indicate that you do not yet have a Tufts HPC account. You will need to register for an account before accessing your research storage on the Tufts HPC. {% else %}NOTE: {% endif %}It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.
 
-Tiered Storage Allocation Self-Service Access Guides
+{% if no_hpc_account %}To request an HPC account, please log in to {{ site_name }} ({{ site_url }}) and navigate to Manage > HPC Account Status.
+
+To request an account, select Request HPC Access, briefly describe your intended usage, accept the terms, and submit.
+
+{% endif %}Tiered Storage Allocation Self-Service Access Guides
 Tier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#access-methods)
 Tier 1 RStore (https://rtguides.it.tufts.edu/storage/systems/20-tier1-rstore.html#access-methods)
 Tier 2 Research (https://rtguides.it.tufts.edu/storage/systems/30-tier2.html#access-method-globus)

@@ -18,6 +18,7 @@ import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from django.db import transaction
@@ -548,7 +549,9 @@ def project_users_changed(snow, cast):
 def added_to_project(snow, cast):
     project = cast.project()
     add_member(project, cast.member.username, role="User")
-    with snow.step("Filed resolved"):
+    # someone without an HPC account, so the page shows the paragraph on requesting one
+    no_hpc_account = mock.patch("ticketing.tasks.project_users.has_hpc_access", return_value=False)
+    with no_hpc_account, snow.step("Filed resolved"):
         tasks.create_project_user_added_ticket(project.pk, cast.member.pk, requestor_pk=cast.approver.pk)
 
 
