@@ -1,3 +1,5 @@
+from unittest import mock
+
 import pytest
 from django.contrib.auth.models import Permission
 from django.contrib.sessions.backends.db import SessionStore
@@ -64,3 +66,12 @@ def in_request():
         del HistoricalRecords.context.request
     except AttributeError:
         pass
+
+
+@pytest.fixture(autouse=True)
+def hpc_access(monkeypatch):
+    """has_hpc_access as the added-user notice sees it, so no test searches LDAP. Says the user has an
+    account unless a test sets `return_value`: False for none, None for couldn't check."""
+    check = mock.Mock(return_value=True)
+    monkeypatch.setattr("ticketing.tasks.project_users.has_hpc_access", check)
+    return check

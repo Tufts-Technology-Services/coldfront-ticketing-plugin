@@ -10,6 +10,10 @@ Whoever added them isn't on the ticket. When it's the Owner or an Approver, the 
 is anyone named when it isn't known who made the change, such as a sync outside a web request.
 Nothing is sent to people who are removed, to the PI, or to ticketing admins.
 
+Someone with no HPC account (`has_hpc_access` in coldfront-utils, an LDAP search) is also told how to request one,
+with a link to the site, as here. It's left out for someone with an account, and when that
+couldn't be checked.
+
 <!-- Generated below this line by ticketing/tests/test_ticket_examples.py. To refresh: UPDATE_TICKET_EXAMPLES=1 uv run pytest ticketing/tests/test_ticket_examples.py -->
 
 ### Filed resolved
@@ -36,7 +40,11 @@ Nothing is sent to people who are removed, to the PI, or to ticketing admins.
 ```text
 Hello,
 
-You have been added to the project "Smith Lab" by Bea Jones. Please reference the self-service guide below for storage access. NOTE: It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.
+You have been added to the project "Smith Lab" by Bea Jones. Please reference the self-service guide below for storage access. NOTES: Our systems indicate that you do not yet have a Tufts HPC account. You will need to register for an account before accessing your research storage on the Tufts HPC. It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.
+
+To request an HPC account, please log in to RCRM (https://rcrm.it.tufts.edu) and navigate to Manage > HPC Account Status.
+
+To request an account, select Request HPC Access, briefly describe your intended usage, accept the terms, and submit.
 
 Tiered Storage Allocation Self-Service Access Guides
 Tier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#access-methods)
@@ -85,7 +93,7 @@ POST /api/now/v1/table/incident?sysparm_fields=sys_id,number&sysparm_exclude_ref
   "close_code": "Solved Remotely (Permanently)",
   "close_notes": "User added to project.",
   "correlation_id": "coldfront:project-user-added:1:slee05:2026-12-08",
-  "comments": "Hello,\n\nYou have been added to the project \"Smith Lab\" by Bea Jones. Please reference the self-service guide below for storage access. NOTE: It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.\n\nTiered Storage Allocation Self-Service Access Guides\nTier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#access-methods)\nTier 1 RStore (https://rtguides.it.tufts.edu/storage/systems/20-tier1-rstore.html#access-methods)\nTier 2 Research (https://rtguides.it.tufts.edu/storage/systems/30-tier2.html#access-method-globus)\n\nResearch Computing Resource Manager (RCRM): The RCRM is now available at https://rcrm.it.tufts.edu/, providing owners and approvers with self-service tools to manage user access, request research storage quota adjustment, and update billing information for tiered research storage charge-backs. Please see the Research Technology Guides RCRM for detailed instructions. https://rtguides.it.tufts.edu/storage/rcrm/index.html\n\nInterested in a quick demo? Go to the link below to schedule an RCRM consultation to learn how to make the most of these self-service features.\nhttps://outlook.office.com/book/RDMSSupport@tufts.edu\n\nTiered Research Storage Charge-Back: Storage owners and approvers should manage research storage resources, plan and budget accordingly for any potential storage charges. For complete details about the charge-back model, including frequently asked questions, please visit the resources below:\n\nhttps://it.tufts.edu/research-data-storage#changes\nhttps://it.tufts.edu/research-data-storage-faq\n\nPlease email TTS-Research@tufts.edu for additional support.\n\nThank you,"
+  "comments": "Hello,\n\nYou have been added to the project \"Smith Lab\" by Bea Jones. Please reference the self-service guide below for storage access. NOTES: Our systems indicate that you do not yet have a Tufts HPC account. You will need to register for an account before accessing your research storage on the Tufts HPC. It may take 1-2 hrs for your Tufts credentials to propagate, before you can access the storage.\n\nTo request an HPC account, please log in to RCRM (https://rcrm.it.tufts.edu) and navigate to Manage > HPC Account Status.\n\nTo request an account, select Request HPC Access, briefly describe your intended usage, accept the terms, and submit.\n\nTiered Storage Allocation Self-Service Access Guides\nTier 1 HPC (https://rtguides.it.tufts.edu/storage/systems/10-tier1-hpc.html#access-methods)\nTier 1 RStore (https://rtguides.it.tufts.edu/storage/systems/20-tier1-rstore.html#access-methods)\nTier 2 Research (https://rtguides.it.tufts.edu/storage/systems/30-tier2.html#access-method-globus)\n\nResearch Computing Resource Manager (RCRM): The RCRM is now available at https://rcrm.it.tufts.edu/, providing owners and approvers with self-service tools to manage user access, request research storage quota adjustment, and update billing information for tiered research storage charge-backs. Please see the Research Technology Guides RCRM for detailed instructions. https://rtguides.it.tufts.edu/storage/rcrm/index.html\n\nInterested in a quick demo? Go to the link below to schedule an RCRM consultation to learn how to make the most of these self-service features.\nhttps://outlook.office.com/book/RDMSSupport@tufts.edu\n\nTiered Research Storage Charge-Back: Storage owners and approvers should manage research storage resources, plan and budget accordingly for any potential storage charges. For complete details about the charge-back model, including frequently asked questions, please visit the resources below:\n\nhttps://it.tufts.edu/research-data-storage#changes\nhttps://it.tufts.edu/research-data-storage-faq\n\nPlease email TTS-Research@tufts.edu for additional support.\n\nThank you,"
 }
 ```
 

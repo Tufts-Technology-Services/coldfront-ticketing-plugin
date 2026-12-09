@@ -12,14 +12,17 @@ the request ticket that a page's resolve then resolves.
 """
 
 import ast
+import datetime
 import inspect
 import json
 import os
 from contextlib import contextmanager
 from pathlib import Path
+from unittest import mock
 
 import pytest
 from django.db import transaction
+from django.utils import timezone
 
 from coldfront.core.test_helpers import factories as f
 from coldfront.core.utils import mail
@@ -378,6 +381,8 @@ HPC_PATH = "/cluster/tufts/smithlab"
 RSTORE_PATH = "smb://rstore.it.tufts.edu/smithlab$"
 RSTORE_WINDOWS_PATH = "\\\\rstore.it.tufts.edu\\smithlab$"
 
+EXAMPLE_DATE = datetime.date(2026, 12, 8)
+
 PAGES = {}
 
 
@@ -544,7 +549,9 @@ def project_users_changed(snow, cast):
 def added_to_project(snow, cast):
     project = cast.project()
     add_member(project, cast.member.username, role="User")
-    with snow.step("Filed resolved"):
+    # someone without an HPC account, so the page shows the paragraph on requesting one
+    no_hpc_account = mock.patch("ticketing.tasks.project_users.has_hpc_access", return_value=False)
+    with no_hpc_account, snow.step("Filed resolved"):
         tasks.create_project_user_added_ticket(project.pk, cast.member.pk, requestor_pk=cast.approver.pk)
 
 
@@ -576,6 +583,8 @@ def tufts(settings, monkeypatch):
     settings.TICKETING_RESOURCE_TEMPLATE_ALIASES = RESOURCE_TEMPLATE_ALIASES
     # build_link reads the base URL coldfront bound at import, not the live setting.
     monkeypatch.setattr(mail, "CENTER_BASE_URL", BASE_URL)
+    # The project user notices put the date in their correlation_id; pinned, or the pages go stale daily.
+    monkeypatch.setattr(timezone, "localdate", lambda: EXAMPLE_DATE)
 
 
 def generate_example_page(filename, monkeypatch, in_request):
