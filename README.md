@@ -92,6 +92,11 @@ guides are, and that access can take an hour or two to appear. Nobody is watch-l
 and Approvers get the project notice instead. Adding five users files five of these. Removed users
 get nothing.
 
+If the project has storage that needs an HPC account and the added user has none, the notice also
+says how to request one. Which storage needs one is up to admins: set the Yes/No resource attribute
+`requires_hpc_account` (migration 0007 creates the type) to Yes on those resources. Until a resource
+is set, nobody is told. See "Project user notices" in `docs/design.md` for the other conditions.
+
 Denials send no signal; their incidents stay open for admins to handle manually. Allocation renewals
 and account upgrade requests are unused at Tufts and out of scope. See "Out of scope" in
 `docs/design.md`.
@@ -230,7 +235,8 @@ Deleting a record only forgets the link; the ticket stays in ServiceNow.
 
 ```
 ticketing/
-  apps.py       AppConfig; ready() imports signals when TICKETING_ENABLE_SIGNALS
+  apps.py       AppConfig; ready() registers the checks, and imports signals when TICKETING_ENABLE_SIGNALS
+  checks.py     W001: the requires_hpc_account resource attribute type exists
   signals.py    requests, storage success, project user changes, HPC accounts -> enqueue_ticket
   dispatch.py   enqueue_ticket: the one way tasks get queued; honours the admin switch
   toggle.py     the admin switch, kept in the session

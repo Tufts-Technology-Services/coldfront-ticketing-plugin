@@ -2,10 +2,12 @@ import datetime
 from unittest import mock
 
 import pytest
+from coldfront_utils.util.hpc_access import REQUIRES_HPC_ACCOUNT_ATTRIBUTE_NAME
 from django.contrib.auth import get_user_model
 from django.urls import NoReverseMatch
 from django.utils import timezone
 
+from coldfront.core.resource.models import ResourceAttributeType
 from coldfront.core.test_helpers import factories as f
 from coldfront.core.utils.mail import build_link
 
@@ -347,6 +349,21 @@ def test_added_user_message_names_the_project(project, added, fake_client):
     assert "Genomics Lab" in fake_client.created[0].comments
 
 
+@pytest.fixture
+def hpc_storage(project):
+    """An Active allocation for `project` on storage whose users need an HPC account: its resource's
+    requires_hpc_account attribute (the type migration 0007 makes) is Yes."""
+    resource = f.ResourceFactory(name="Tier 1 HPC")
+    f.ResourceAttributeFactory(
+        resource=resource,
+        resource_attribute_type=ResourceAttributeType.objects.get(name=REQUIRES_HPC_ACCOUNT_ATTRIBUTE_NAME),
+        value="Yes",
+    )
+    allocation = f.AllocationFactory(project=project, status=f.AllocationStatusChoiceFactory(name="Active"))
+    allocation.resources.set([resource])
+    return allocation
+
+
 def hpc_account_context(project, added):
     """What the added user's message got about their HPC account: (no_hpc_account, site_url)."""
     with capture_templates() as rendered:
@@ -354,7 +371,7 @@ def hpc_account_context(project, added):
     return rendered.main_context["no_hpc_account"], rendered.main_context["site_url"]
 
 
-def test_added_user_without_an_hpc_account_is_told_to_request_one(project, added, hpc_access, fake_client):
+def test_added_user_without_an_hpc_account_is_told_to_request_one(project, added, hpc_storage, hpc_access, fake_client):
     hpc_access.return_value = False
 
     no_account, site_url = hpc_account_context(project, added)
@@ -365,13 +382,27 @@ def test_added_user_without_an_hpc_account_is_told_to_request_one(project, added
     hpc_access.assert_called_once_with("cnew04")
 
 
-def test_added_user_with_an_hpc_account_isnt_told_to_request_one(project, added, fake_client):
+def test_project_without_hpc_storage_doesnt_tell_anyone_to_request_an_account(project, added, hpc_access, fake_client):
+    """Storage that doesn't need an HPC account (RStore, Tier 2) gets no paragraph, and LDAP isn't asked."""
+    hpc_access.return_value = False
+    rstore = f.AllocationFactory(project=project, status=f.AllocationStatusChoiceFactory(name="Active"))
+    rstore.resources.set([f.ResourceFactory(name="Tier 1 RStore")])
+
+    no_account, _ = hpc_account_context(project, added)
+
+    assert no_account is False
+    hpc_access.assert_not_called()
+
+
+def test_added_user_with_an_hpc_account_isnt_told_to_request_one(project, added, hpc_storage, fake_client):
     no_account, _ = hpc_account_context(project, added)
 
     assert no_account is False
 
 
-def test_added_user_grouper_couldnt_check_isnt_told_to_request_one(project, added, hpc_access, fake_client):
+def test_added_user_grouper_couldnt_check_isnt_told_to_request_one(
+    project, added, hpc_storage, hpc_access, fake_client
+):
     """Not knowing isn't the same as having no account: leave it out rather than tell someone with one
     to request it."""
     hpc_access.return_value = None
@@ -381,7 +412,7 @@ def test_added_user_grouper_couldnt_check_isnt_told_to_request_one(project, adde
     assert no_account is False
 
 
-def test_no_signup_page_no_request_paragraph(project, added, hpc_access, monkeypatch, fake_client):
+def test_no_signup_page_no_request_paragraph(project, added, hpc_storage, hpc_access, monkeypatch, fake_client):
     """A site without account_signup installed has nowhere to request an account."""
     hpc_access.return_value = False
     monkeypatch.setattr(
@@ -393,7 +424,7 @@ def test_no_signup_page_no_request_paragraph(project, added, hpc_access, monkeyp
     assert no_account is False
 
 
-def test_a_rerun_the_same_day_doesnt_ask_grouper(project, added, hpc_access, fake_client):
+def test_a_rerun_the_same_day_doesnt_ask_grouper(project, added, hpc_storage, hpc_access, fake_client):
     tasks.create_project_user_added_ticket(project.pk, added.pk)
     tasks.create_project_user_added_ticket(project.pk, added.pk)
 

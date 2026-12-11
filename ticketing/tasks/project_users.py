@@ -6,7 +6,7 @@ a ticketing admin (ticketing_admin_username), and otherwise left unassigned: nev
 
 import logging
 
-from coldfront_utils.util.hpc_access import has_hpc_access
+from coldfront_utils.util.hpc_access import has_hpc_access, project_requires_hpc_account
 from django.contrib.auth import get_user_model
 from django.urls import NoReverseMatch, reverse
 
@@ -104,7 +104,7 @@ def create_project_user_added_ticket(project_pk: int, user_pk: int, requestor_pk
                 {
                     "project": project,
                     "added_by": named_adder(project, requestor_pk),
-                    "no_hpc_account": lacks_hpc_account(user),
+                    "no_hpc_account": should_request_hpc_account(project, user),
                     "site_url": build_link(""),
                 },
             ),
@@ -117,11 +117,14 @@ def create_project_user_added_ticket(project_pk: int, user_pk: int, requestor_pk
     )
 
 
-def lacks_hpc_account(user) -> bool:
-    """Whether the added user's message should tell them to request an HPC account: has_hpc_access says they
-    have none (coldfront_utils.util.hpc_access), and there's a signup page to request one on. False when
-    they have one, and when that couldn't be checked. The page is found by account_signup's URL name,
-    "account-signup", so this plugin doesn't import that one."""
+def should_request_hpc_account(project, user) -> bool:
+    """Whether the added user's message should tell them to request an HPC account: the project has
+    storage that needs one (project_requires_hpc_account, coldfront_utils.util.hpc_access), has_hpc_access
+    says they have none, and there's a signup page to request one on. False when the project's storage
+    doesn't need one, when they have one, and when that couldn't be checked. The page is found by
+    account_signup's URL name, "account-signup", so this plugin doesn't import that one."""
+    if not project_requires_hpc_account(project):
+        return False  # before has_hpc_access, which searches LDAP
     if has_hpc_access(user.username) is not False:
         return False
     try:
