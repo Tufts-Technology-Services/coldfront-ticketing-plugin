@@ -1,3 +1,4 @@
+from types import SimpleNamespace
 from unittest import mock
 
 import pytest
@@ -60,6 +61,21 @@ def in_request():
         request.session[toggle.SESSION_KEY] = off
         HistoricalRecords.context.request = request
         return request
+
+    yield stash
+    try:
+        del HistoricalRecords.context.request
+    except AttributeError:
+        pass
+
+
+@pytest.fixture
+def in_task_acting_as():
+    """Stand in for coldfront_utils.task_context in a django-q worker: while a task queued by `user`
+    runs, it stashes a request-like object with that user and nothing else -- no session."""
+
+    def stash(user):
+        HistoricalRecords.context.request = SimpleNamespace(user=user)
 
     yield stash
     try:

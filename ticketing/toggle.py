@@ -29,8 +29,18 @@ def tracking_active(request):
 
 
 def is_off(request):
-    """True when the request's user is a ticketing admin who has switched ticketing off."""
-    return is_ticketing_admin(getattr(request, "user", None)) and bool(request.session.get(SESSION_KEY, False))
+    """True when the request's user is a ticketing admin who has switched ticketing off.
+
+    A request with no session is never off. In a django-q worker, coldfront_utils.task_context stashes
+    a stand-in holding only the acting user, so `current_request()` isn't None there; tasks ignore the
+    switch (an approval made with it off leaves a marker for the task to find; see ticketing.signals).
+    """
+    session = getattr(request, "session", None)
+    return (
+        is_ticketing_admin(getattr(request, "user", None))
+        and session is not None
+        and bool(session.get(SESSION_KEY, False))
+    )
 
 
 def set_off(request, off):
