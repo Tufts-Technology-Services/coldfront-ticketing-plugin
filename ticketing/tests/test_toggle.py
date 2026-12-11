@@ -44,6 +44,22 @@ def test_enqueue_ticket_queues_nothing_for_an_admin_with_ticketing_off(
     assert queued == []
 
 
+def test_enqueue_ticket_queues_in_a_task_an_admin_queued(
+    admin, in_task_acting_as, queued, django_capture_on_commit_callbacks
+):
+    """A worker's stand-in request has no session, so no switch: tasks ignore it."""
+    in_task_acting_as(admin)
+    enqueue(django_capture_on_commit_callbacks)
+
+    assert len(queued) == 1
+
+
+def test_a_request_without_a_session_isnt_switched_off(admin, in_task_acting_as):
+    in_task_acting_as(admin)
+
+    assert toggle.is_off(toggle.current_request()) is False
+
+
 def test_ticketing_admins_who_arent_superusers_can_switch_ticketing_off(
     ticketing_admin, in_request, queued, django_capture_on_commit_callbacks
 ):

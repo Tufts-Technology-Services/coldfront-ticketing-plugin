@@ -237,6 +237,48 @@ def test_quota_set_resolves_the_change_request_that_asked_for_it(pi, queued, com
     assert queued == [("ticketing.tasks.resolve_allocation_change_ticket", (change.pk,), {})]
 
 
+def test_quota_set_in_a_task_an_admin_queued_resolves_the_change_request(
+    pi, admin, in_task_acting_as, queued, committed
+):
+    """Storage reports success from its django-q task, where coldfront_utils.task_context has stashed
+    a stand-in request for the approving admin with no session."""
+    change = approve(make_storage_change(pi, old="10", new="20"))
+    in_task_acting_as(admin)
+
+    with committed():
+        storage_succeeded(change.allocation, quota=True)
+
+    assert queued == [("ticketing.tasks.resolve_allocation_change_ticket", (change.pk,), {})]
+
+
+def test_share_created_in_a_task_an_admin_queued_resolves_the_request(pi, admin, in_task_acting_as, queued, committed):
+    allocation, _ = make_storage_allocation(pi)
+    in_task_acting_as(admin)
+
+    with committed():
+        storage_succeeded(allocation)
+
+    assert queued == [("ticketing.tasks.resolve_allocation_ticket", (allocation.pk,), {})]
+
+
+def test_quota_failure_in_a_task_an_admin_queued_files_a_failure_ticket(
+    pi, admin, in_task_acting_as, queued, committed
+):
+    change = approve(make_storage_change(pi, old="10", new="20"))
+    in_task_acting_as(admin)
+
+    with committed():
+        storage_failed(change.allocation, "VAST said no", quota=True)
+
+    assert queued == [
+        (
+            "ticketing.tasks.file_storage_failure_ticket",
+            (change.allocation.pk, change.pk),
+            {"state": "failed: VAST said no"},
+        )
+    ]
+
+
 def test_quota_set_picks_the_approved_request_for_the_value_now_in_place(pi, queued, committed):
     change = approve(make_storage_change(pi, old="10", new="20"))
     quota = change.allocationattributechangerequest_set.get().allocation_attribute
