@@ -549,9 +549,11 @@ def project_users_changed(snow, cast):
 def added_to_project(snow, cast):
     project = cast.project()
     add_member(project, cast.member.username, role="User")
-    # someone without an HPC account, so the page shows the paragraph on requesting one
+    # someone without an HPC account, on a project whose storage needs one, so the page shows the
+    # paragraph on requesting one
     no_hpc_account = mock.patch("ticketing.tasks.project_users.has_hpc_access", return_value=False)
-    with no_hpc_account, snow.step("Filed resolved"):
+    hpc_storage = mock.patch("ticketing.tasks.project_users.project_requires_hpc_account", return_value=True)
+    with no_hpc_account, hpc_storage, snow.step("Filed resolved"):
         tasks.create_project_user_added_ticket(project.pk, cast.member.pk, requestor_pk=cast.approver.pk)
 
 

@@ -155,13 +155,22 @@ a re-run or a same-day re-add sends nothing more; each user's ticket is its own,
 race as the project notice's would. It has no `parent`: it stands on its own, as the HPC account
 ticket does. Removed users get no notice of their own.
 
-Someone without an HPC account is also told how to request one, with a link to the site. The
-task asks `coldfront_utils.util.hpc_access.has_hpc_access` (an LDAP search, set by
-`HPC_ACCESS_LDAP_FILTER`), and checks a signup page is installed by its URL name, `account-signup`, so this
-plugin doesn't import the signup plugin. The paragraph is left out for someone with an account, when it
-couldn't be checked (not knowing isn't the same as having no account), and when no signup page is
-installed. So this plugin needs coldfront-utils' `ad` extra, ColdFront's `LDAP_USER_SEARCH_*` settings and
-`HPC_ACCESS_LDAP_FILTER`; without the filter, nobody is told to request an account.
+Someone without an HPC account, on a project whose storage needs one, is also told how to request
+one, with a link to the site. The task first asks
+`coldfront_utils.util.hpc_access.project_requires_hpc_account`: whether the project has an Active, New
+or Renewal Requested allocation on a resource whose Yes/No `requires_hpc_account` resource attribute is
+Yes. Migration 0007 creates that type, admins set it on the resources (at Tufts, the Tier 1 HPC family,
+not RStore or Tier 2/3), and check `ticketing.W001` warns if the type is missing. Only then does it ask
+`has_hpc_access` (an LDAP search, set by `HPC_ACCESS_LDAP_FILTER`), so a project without such storage
+costs no search, and check a signup page is installed by its URL name, `account-signup`, so this
+plugin doesn't import the signup plugin. The paragraph is left out when the project's storage doesn't
+need an account, for someone with an account, when it couldn't be checked (not knowing isn't the same
+as having no account), and when no signup page is installed. So this plugin needs coldfront-utils' `ad`
+extra, ColdFront's `LDAP_USER_SEARCH_*` settings and `HPC_ACCESS_LDAP_FILTER`; without the filter, or
+without a resource set to Yes, nobody is told to request an account.
+
+The project is looked at when the member is added. A member added before the project has HPC storage
+isn't told later, when its allocation is requested or becomes Active.
 
 ### HPC account tickets
 
