@@ -126,8 +126,8 @@ A failure (`share_creation_failed` or `quota_update_failed`) files a child of th
 (ServiceNow's `parent` field), with only the approving admin on it, as caller and contact person,
 so no customer is emailed or sees it. (It's the one allocation ticket whose caller isn't the PI.) Its
 text is internal: what failed, the reason the storage plugin gave, and the project and resource,
-not how to fix it (a quota update on an allocation whose share was never created fails with
-`no share`, filed against the change request). There's one per request: a repeat
+not how to fix it (a quota update on an allocation with no share fails with the storage
+system's own error, filed against the change request). There's one per request: a repeat
 failure adds a work note (reopening the ticket if it was resolved), and the success that resolves
 the request resolves the failure ticket too.
 
